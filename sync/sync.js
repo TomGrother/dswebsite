@@ -75,7 +75,12 @@ const QUERY = `
     -- when entered, the drop date + time (the day the delivery lands).
     tr.collection_date         AS collection_date,
     tr.drop_date               AS drop_date,
-    tr.drop_time               AS drop_time
+    tr.drop_time               AS drop_time,
+    -- Order acknowledgement: whether it has gone to the customer for this door
+    -- (-1 = sent), and the completion and collection dates printed on it.
+    d.print_y_n_order_ack                     AS order_ack,
+    d.date_complete_on_order_acknowledgement  AS ack_completion,
+    tr.original_del_date                      AS ack_collection
   FROM dbo.door d
   INNER JOIN dbo.door_type dt ON d.door_type_id = dt.id
   LEFT JOIN dbo.finish f ON f.id = d.finish_id
@@ -85,7 +90,8 @@ const QUERY = `
     SELECT door_id,
            MAX(collection_date)                    AS collection_date,
            MAX(drop_date)                          AS drop_date,
-           MAX(CONVERT(char(5), drop_time, 108))   AS drop_time
+           MAX(CONVERT(char(5), drop_time, 108))   AS drop_time,
+           MAX(original_del_date)                  AS original_del_date
     FROM dbo.door_transport
     GROUP BY door_id
   ) tr ON tr.door_id = d.id
@@ -280,6 +286,9 @@ function normalise(rows) {
     collection_date: toDate(r.collection_date),
     drop_date: toDate(r.drop_date),
     drop_time: toTime(r.drop_time, !!toDate(r.drop_date)),
+    order_ack: r.order_ack != null && Number(r.order_ack) !== 0,
+    ack_completion: toDate(r.ack_completion),
+    ack_collection: toDate(r.ack_collection),
   }));
 }
 
@@ -310,6 +319,7 @@ function diagnose(doors) {
   const withCollection = doors.filter((d) => d.collection_date).length;
   const withDrop = doors.filter((d) => d.drop_date).length;
   log(`  with collection date: ${withCollection}, with drop date: ${withDrop} (${doors.filter((d) => d.drop_time).length} with a time)`);
+  log(`  with order acknowledgement sent: ${doors.filter((d) => d.order_ack).length}`);
 }
 
 async function push(doors) {

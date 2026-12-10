@@ -155,11 +155,20 @@ function trackerEmail(door) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;margin:10px 0 4px"><tr>${cells}</tr></table>`;
 }
 const fmtDropEmail = (date, time) => fmtDateEmail(date) + (time ? ` at ${esc(time)}` : "");
+// Instead of dates, for accounts that only see them once a door is off hold and
+// acknowledged (db.js DATES_AFTER_ACK); the same wording as the portal.
+const DATES_HELD_EMAIL = {
+  hold: "Dates will be issued once doors are off hold and have been scheduled",
+  ack: "Dates will be confirmed on your order acknowledgement",
+};
 // The order's collection / delivery line; "varies by door" when the doors differ
 // (each door then shows its own).
-function orderDatesEmail(t) {
+function orderDatesEmail(t, o = {}) {
   if (!t) return "";
   const bits = [];
+  if (!t.collection_date && !t.collectionVaries && !t.drop_date && !t.dropVaries && o.awaitingAck) {
+    return `<div style="font-size:12px;color:#5a6b66;margin-top:2px;font-style:italic">${DATES_HELD_EMAIL.ack}.</div>`;
+  }
   if (t.collection_date) bits.push(`Collection date: <b>${fmtDateEmail(t.collection_date)}</b>`);
   else if (t.collectionVaries) bits.push("Collection date: <b>varies by door</b>");
   if (t.drop_date) bits.push(`Delivery date: <b>${fmtDropEmail(t.drop_date, t.drop_time)}</b>`);
@@ -169,11 +178,13 @@ function orderDatesEmail(t) {
 function doorEmail(door, t) {
   const ref = door.door_ref ? `${pill(door.door_ref, "#0a4a5c", "#dff2f7")} ` : "";
   const type = esc(door.door_type_description || "Doorset");
-  const scheduled = door.onHold ? "" : `<span style="color:#5a6b66">Scheduled: ${fmtDateEmail(door.date_completion)}</span> &nbsp;`;
+  const scheduled = door.onHold || door.datesHeld ? "" : `<span style="color:#5a6b66">Scheduled: ${fmtDateEmail(door.date_completion)}</span> &nbsp;`;
   const own = [];
-  if (!door.onHold && t && t.collectionVaries && door.collection_date) own.push(`Collection: ${fmtDateEmail(door.collection_date)}`);
-  if (!door.onHold && t && t.dropVaries && door.drop_date) own.push(`Delivery: ${fmtDropEmail(door.drop_date, door.drop_time)}`);
-  const dates = own.length ? `<div style="font-size:12px;color:#5a6b66;margin-top:2px">${own.join(" &nbsp;·&nbsp; ")}</div>` : "";
+  if (!door.onHold && !door.datesHeld && t && t.collectionVaries && door.collection_date) own.push(`Collection: ${fmtDateEmail(door.collection_date)}`);
+  if (!door.onHold && !door.datesHeld && t && t.dropVaries && door.drop_date) own.push(`Delivery: ${fmtDropEmail(door.drop_date, door.drop_time)}`);
+  const dates = door.datesHeld
+    ? `<div style="font-size:12px;color:#5a6b66;margin-top:2px;font-style:italic">${DATES_HELD_EMAIL[door.datesHeld]}</div>`
+    : own.length ? `<div style="font-size:12px;color:#5a6b66;margin-top:2px">${own.join(" &nbsp;·&nbsp; ")}</div>` : "";
   return `<div style="padding:12px 0;border-top:1px solid #eef1f0">
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%"><tr>
       <td style="font-size:14px;color:#1a2b26"><b>Door #${esc(door.id)}</b> ${ref}${type}</td>
@@ -185,7 +196,7 @@ function doorEmail(door, t) {
 }
 function orderEmail(o) {
   const holdNote = o.onHold
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0;border-collapse:separate"><tr><td bgcolor="#fdf3e2" style="background:#fdf3e2;border:1px solid #ebc98a;border-radius:8px;padding:10px 12px;font-size:13px;color:#8a5a12">On hold — ${o.onHold} door${o.onHold > 1 ? "s are" : " is"} paused and not currently progressing through production. Please contact us if you need an update.</td></tr></table>`
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0;border-collapse:separate"><tr><td bgcolor="#fdf3e2" style="background:#fdf3e2;border:1px solid #ebc98a;border-radius:8px;padding:10px 12px;font-size:13px;color:#8a5a12">On hold — ${o.onHold} door${o.onHold > 1 ? "s are" : " is"} paused and not currently progressing through production.${o.datesOnHold ? ` <b>${DATES_HELD_EMAIL.hold}.</b>` : ""} Please contact us if you need an update.</td></tr></table>`
     : "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;border-collapse:separate"><tr><td class="ocard" style="border:1px solid #e6ebe9;border-radius:10px;padding:16px 18px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>
@@ -193,7 +204,7 @@ function orderEmail(o) {
       <td style="text-align:right">${pill(o.summary, o.allPacked ? "#0E6551" : "#0a4a5c", o.allPacked ? "#e7f3ef" : "#eef4f6")}</td>
     </tr></table>
     ${o.order_ref ? `<div style="font-size:12px;color:#5a6b66;margin-top:2px">Ref: ${esc(o.order_ref)}</div>` : ""}
-    ${orderDatesEmail(o.transport)}
+    ${orderDatesEmail(o.transport, o)}
     ${holdNote}
     ${o.doors.map((d) => doorEmail(d, o.transport)).join("")}
   </td></tr></table>`;

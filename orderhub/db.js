@@ -47,6 +47,9 @@ db.exec(`
     collection_date        TEXT,
     drop_date              TEXT,
     drop_time              TEXT,
+    order_ack              INTEGER,
+    ack_completion         TEXT,
+    ack_collection         TEXT,
     updated_at             TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS idx_door_ref     ON door (customer_acc_ref);
@@ -173,6 +176,9 @@ db.exec(`
     // From dbo.door_transport: the scheduled collection (the day the doors
     // leave us) and the drop date + time (the day the delivery lands).
     ["collection_date", "TEXT"], ["drop_date", "TEXT"], ["drop_time", "TEXT"],
+    // Whether the door's order acknowledgement has gone to the customer, and the
+    // completion and collection dates printed on it.
+    ["order_ack", "INTEGER"], ["ack_completion", "TEXT"], ["ack_collection", "TEXT"],
   ];
   for (const [name, decl] of add) if (!have.has(name)) db.exec(`ALTER TABLE door ADD COLUMN ${name} ${decl}`);
 
@@ -224,6 +230,10 @@ const STATUS = {
   3: { label: "Complete", tone: "complete" },
   5: { label: "On Hold", tone: "hold" },
 };
+// Accounts that see no dates on a door until it is off hold and its order
+// acknowledgement has gone to them, so the portal never shows a date before the
+// acknowledgement does (Secure Exit, Tom, 10 Dec 2026).
+const DATES_AFTER_ACK = new Set(["SECEXIT"]);
 // Programming (CNC/punch programming) is the first production step — every door
 // is programmed before it's punched.
 const STAGES = ["program", "punch", "bend", "weld", "buff", "paint", "pack"];
@@ -341,8 +351,14 @@ function mapDoor(row) {
   const stages = [...(program ? [program] : []), ...mfgStages];
   const packedCount = stages.filter((s) => s.done).length;
   const status = STATUS[row.status_id] || { label: "Active", tone: "active" };
+  // Why a DATES_AFTER_ACK account doesn't see this door's dates yet: "hold" (on
+  // hold) or "ack" (its order acknowledgement hasn't gone out); null = show them.
+  // order_ack null = an older sync that doesn't send the flag: dates show as before.
+  const ackRule = DATES_AFTER_ACK.has(String(row.customer_acc_ref || "").trim().toUpperCase());
+  const datesHeld = !ackRule ? null : row.status_id === 5 ? "hold" : row.order_ack === 0 ? "ack" : null;
   return {
     ...row,
+    datesHeld,
     onHold: row.status_id === 5,
     statusLabel: status.label,
     statusTone: status.tone,
@@ -356,7 +372,7 @@ function mapDoor(row) {
 // aside, as they have no meaningful dates) shares it; otherwise "varies" and
 // each door shows its own.
 function sharedDate(doors, value) {
-  const live = doors.filter((d) => !d.onHold);
+  const live = doors.filter((d) => !d.onHold && !d.datesHeld);
   const vals = live.map(value);
   if (!vals.some(Boolean)) return { value: null, varies: false };
   const same = vals.every((v) => v === vals[0]);
@@ -406,6 +422,8 @@ function rowsToOrders(rows) {
       allPacked,
       complete: o.doors.every((d) => d.status_id === 3),
       transport: transportSummary(o.doors),
+      awaitingAck: o.doors.filter((d) => d.datesHeld === "ack").length,
+      datesOnHold: o.doors.some((d) => d.datesHeld === "hold"),
       summary: `${packed} of ${total} doors packed`,
       sortDate: dates.length ? dates[dates.length - 1] : "",
     };
@@ -476,13 +494,13 @@ const upsertStmt = db.prepare(`
                     complete_weld, complete_buff, complete_paint, complete_pack,
                     date_punch, date_bend, date_weld, date_buff, date_paint, date_pack,
                     date_completion, date_pack_complete, finish_description, paint_colour_1, paint_colour_2,
-                    collection_date, drop_date, drop_time, updated_at)
+                    collection_date, drop_date, drop_time, order_ack, ack_completion, ack_collection, updated_at)
   VALUES (@id, @order_id, @order_number, @order_ref, @door_ref, @door_type_description,
           @customer_acc_ref, @status_id, @complete_program, @complete_punch, @complete_bend,
           @complete_weld, @complete_buff, @complete_paint, @complete_pack,
           @date_punch, @date_bend, @date_weld, @date_buff, @date_paint, @date_pack,
           @date_completion, @date_pack_complete, @finish_description, @paint_colour_1, @paint_colour_2,
-          @collection_date, @drop_date, @drop_time, datetime('now'))
+          @collection_date, @drop_date, @drop_time, @order_ack, @ack_completion, @ack_collection, datetime('now'))
   ON CONFLICT(id) DO UPDATE SET
     order_id=excluded.order_id, order_number=excluded.order_number,
     order_ref=excluded.order_ref, door_ref=excluded.door_ref,
@@ -500,6 +518,7 @@ const upsertStmt = db.prepare(`
     finish_description=excluded.finish_description,
     paint_colour_1=excluded.paint_colour_1, paint_colour_2=excluded.paint_colour_2,
     collection_date=excluded.collection_date, drop_date=excluded.drop_date, drop_time=excluded.drop_time,
+    order_ack=excluded.order_ack, ack_completion=excluded.ack_completion, ack_collection=excluded.ack_collection,
     updated_at=datetime('now')
 `);
 
@@ -578,6 +597,10 @@ const ingestDoors = db.transaction((doors, { snapshot = false } = {}) => {
       collection_date: isoDay(d.collection_date),
       drop_date: isoDay(d.drop_date),
       drop_time: isoDay(d.drop_date) ? hhmm(d.drop_time) : null,
+      // null = an older sync that doesn't send it (unknown), not "not sent"
+      order_ack: d.order_ack == null ? null : b(d.order_ack),
+      ack_completion: isoDay(d.ack_completion),
+      ack_collection: isoDay(d.ack_collection),
     });
     upserted++;
   }
