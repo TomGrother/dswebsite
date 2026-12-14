@@ -1,4 +1,4 @@
-"""Design & Supply technical documents, in the company-brochure design language.
+"""Design & Supply technical documents, styled to the D&S brand book (docs.css).
 
     py -3 docs-src/build_docs.py            build everything
     py -3 docs-src/build_docs.py cill       just one: cill | handing | colours | sheets
@@ -11,11 +11,13 @@ up the new version.
 Inputs
   content/tech-docs/*.png        cill + handing artwork (tools/extract-tech-images.py)
   docs-src/data/datasheets.json  data-sheet content, extracted from the original D&S sheets
-  brochure/assets/*              reversed logo and product cutouts (brochure/make-assets.py)
+  brochure/assets/*              product cutouts (brochure/make-assets.py)
+  public/images/brand/           v3 logo
   public/files/DS_All_Standard_Colours.pdf  colour swatches (kept; header/footer replaced)
 
-Needs: py -3 -m pip install pymupdf pillow
+Needs: py -3 -m pip install pymupdf pillow segno
 """
+import glob
 import html
 import json
 import os
@@ -39,9 +41,8 @@ ART.mkdir(exist_ok=True)
 ASSETS = ROOT / "brochure" / "assets"
 TECH = ROOT / "content" / "tech-docs"
 CSS = (HERE / "docs.css").as_uri()
-LOGO = (ASSETS / "logo-reversed.png").as_uri()
-FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800'
-         '&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">')
+LOGO = (ROOT / "public" / "images" / "brand" / "D_S_v3_DESIGN_SUPPLY_LOGO_DARK_ALT.svg").as_uri()  # every logo sits on forest
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=block" rel="stylesheet">'
 
 VERSION = "2.0"
 DATE = "October 2026"
@@ -105,8 +106,10 @@ def art(name, white=False):
 
 # --------------------------------------------------------------- render --
 
+# Newer Edge installs keep the browser in EdgeCore\<version>\ instead of Edge\Application\.
 EDGE = next(p for p in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe") if os.path.exists(p))
+                        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+                        *glob.glob(r"C:\Program Files (x86)\Microsoft\EdgeCore\*\msedge.exe")) if os.path.exists(p))
 
 
 def render(html_path, pdf_path):
@@ -144,7 +147,7 @@ def page_html(title, body):
 def cover(kicker, h1, ref, art_uri, intro, note_title, note, toc, cta_l, cta_s):
     toc_html = "".join(f"<li><b>{t}</b><span>page {p}</span></li>" for t, p in toc)
     return f"""<section class="page">
-<header class="cv"><div class="leaf leaf-edge"></div><div class="leaf leaf-panel"></div>
+<header class="cv"><div class="leaf leaf-panel"></div>
 <div class="art"><img src="{art_uri}" alt=""></div>
 <img class="logo" src="{LOGO}" alt="Design &amp; Supply"><div class="est">{EST}</div>
 <div class="tt"><div class="kick">{kicker}</div><h1>{h1}</h1><div class="ref">{ref} · Version {VERSION} · {DATE}</div></div></header>
@@ -339,9 +342,9 @@ SHEETS = [
          tag="LPS 1175 SR2 · LPS 2081", sub="Glazed security doors", photo=PHOTOS / "slimline.jpg"),
 ]
 
-TICK = '<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-CROSS = '<svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6l-4.8 4.8" fill="none" stroke="#8aa29b" stroke-width="1.6" stroke-linecap="round"/></svg>'
-SOON = '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.6" fill="none" stroke="#0F7E98" stroke-width="1.3"/><path d="M6 4v2.2l1.4.9" fill="none" stroke="#0F7E98" stroke-width="1.3" stroke-linecap="round"/></svg>'
+TICK = '<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="#eef3f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+CROSS = '<svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6l-4.8 4.8" fill="none" stroke="#33403c" stroke-width="1.6" stroke-linecap="round"/></svg>'
+SOON = '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.6" fill="none" stroke="#056551" stroke-width="1.3"/><path d="M6 4v2.2l1.4.9" fill="none" stroke="#056551" stroke-width="1.3" stroke-linecap="round"/></svg>'
 
 # notes in the extraction that describe the sheet rather than appear on it
 NOT_SHEET_TEXT = ("Table key", "Specification table key", "This is the only", "Personnel Hardware and Fully Glazed are marked")
@@ -405,7 +408,7 @@ def build_sheet(cfg, s):
     tag = esc(cfg["tag"]).replace("W/m²K", '<span style="text-transform:none">W/m²K</span>')
     apps_note = next((e["text"] for e in s["extraSections"] if e["heading"].lower().startswith("key applications")), "")
     body = f"""<section class="page ds">
-<header class="ds-hd"><div class="leaf leaf-edge"></div><div class="leaf leaf-panel"{f' style="background:{cfg["panel"]}"' if "panel" in cfg else ""}></div>{visual}
+<header class="ds-hd"><div class="leaf leaf-panel"{f' style="background:{cfg["panel"]}"' if "panel" in cfg else ""}></div>{visual}
 <img class="logo" src="{LOGO}" alt="Design &amp; Supply">
 <div class="tt"><div><span class="kick">Product data sheet</span><span class="chip">{tag}</span></div><h1>{cfg["title"]}</h1><div class="sub">{esc(cfg["sub"])}</div></div></header>
 <section class="ds-bd"><div>
@@ -484,8 +487,8 @@ def build_colours():
     bs_section = family("BS", dict(FAMILIES)["BS"]) if "BS" in groups else ""
 
     body = f"""<section class="page cpage-cover">
-<header class="cv cv-short"><div class="leaf leaf-edge"></div><div class="leaf leaf-panel"></div>
-<div class="fan">{"".join(f'<i style="background:{h};transform:rotate({-28 + i * 7}deg)"></i>' for i, h in enumerate(["#c1121c", "#e25303", "#f3a505", "#3b83bd", "#0E6551", "#41BDD6", "#7d7f7d", "#1e1e1e", "#f4f4f4"]))}</div>
+<header class="cv cv-short"><div class="leaf leaf-panel"></div>
+<div class="fan">{"".join(f'<i style="background:{h};transform:rotate({-28 + i * 7}deg)"></i>' for i, h in enumerate(["#c1121c", "#e25303", "#f3a505", "#3b83bd", "#056551", "#41BDD6", "#7d7f7d", "#1e1e1e", "#f4f4f4"]))}</div>
 <img class="logo" src="{LOGO}" alt="Design &amp; Supply"><div class="est">{EST}</div>
 <div class="tt"><div class="kick">Colour chart</div><h1>Standard<br><em>colours.</em></h1><div class="ref">{total} colours · {len(data)} finishes · Version {VERSION} · {DATE}</div></div></header>
 <div class="cb"><p class="lead">Our standard powder-coat range, finished in-house. Each colour lists the finishes we stock it in and the product reference to quote when ordering.</p>
@@ -575,7 +578,7 @@ def build_manual():
     # 1. cover
     toc = "".join(f"<li><b><span>{i + 1:02d}</span>{esc(s['title'])}</b></li>" for i, s in enumerate(m["sections"]))
     cover_html = f"""<section class="page">
-<header class="cv"><div class="leaf leaf-edge"></div><div class="leaf leaf-panel"></div>
+<header class="cv"><div class="leaf leaf-panel"></div>
 <img class="m-door" src="{(ASSETS / 'door-fire.png').as_uri()}" alt="">
 <img class="logo" src="{LOGO}" alt="Design &amp; Supply"><div class="est">{EST}</div>
 <div class="tt"><div class="kick">O&amp;M manual</div><h1 class="m-h1">Installation,<br>operation &amp;<br><em>maintenance.</em></h1><div class="ref">{esc(ref)} · Version {esc(ver)} · {esc(m['date'])}</div></div></header>
@@ -680,7 +683,7 @@ def build_warranty():
     items = "".join(f"<li><b>{chr(97 + i)})</b><span>{esc(t)}</span></li>" for i, t in enumerate(w["assist_items"]))
     excl = "".join(f"<li>{esc(t)}</li>" for t in w["not_covered"])
     body = f"""<section class="page ds wty">
-<header class="ds-hd wty-hd"><div class="leaf leaf-edge"></div><div class="leaf leaf-panel"></div>
+<header class="ds-hd wty-hd"><div class="leaf leaf-panel"></div>
 <svg class="wty-seal" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.6c0 4.8-3.2 8.9-7.5 10.7-4.3-1.8-7.5-5.9-7.5-10.7V5.7z"/><path d="M8.4 12.2l2.5 2.5 4.8-5"/></svg>
 <img class="logo" src="{LOGO}" alt="Design &amp; Supply">
 <div class="tt"><div><span class="kick">Product warranty</span><span class="chip">{esc(w["term"])}</span></div><h1>Our warranty<br><em>to you.</em></h1><div class="sub">Steel door and Slimline products</div></div></header>
@@ -763,7 +766,7 @@ def build_slavery():
         secs += f'<section class="ms-sec"><h2><span class="num">{i + 1}.</span>{esc(title)}</h2>{rows}</section>'
     people = "".join(f"<div><span>Name</span><b>{n}</b><span>Position</span><b>{p}</b></div>" for n, p in SLAVERY_APPROVAL["people"])
     body = f"""<style>@page {{ size: 210mm 297mm; margin: 27mm 0 22mm; }} @page :first {{ margin-top: 0; }}</style>
-<header class="ms-hd"><div class="leaf leaf-edge"></div><div class="leaf leaf-panel"></div>
+<header class="ms-hd"><div class="leaf leaf-panel"></div>
 <svg class="ms-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.2" cy="9" r="2.7"/><path d="M15.6 14.4A5.2 5.2 0 0 1 21.4 20"/></svg>
 <img class="logo" src="{LOGO}" alt="Design &amp; Supply"><div class="est">{EST}</div>
 <div class="tt"><div class="kick">Company policy</div><h1>Modern slavery<br><em>policy.</em></h1></div></header>
@@ -803,14 +806,14 @@ MANUAL = "Design-and-Supply-Installation-Operation-Maintenance-Manual.pdf"
 DS = "Design-and-Supply-Data-Sheet-"
 DOC_SECTIONS = [
     ("data-sheets", True, "Product data sheets", "One page per <em>doorset.</em>",
-     "Sizes, key applications, benefits and the options available for each product — ready to drop into a specification or tender pack.", [
+     "Sizes, key applications, benefits and the options available for each product&nbsp;— ready to drop into a specification or tender pack.", [
         (f"{DS}Steel-Security-Rated-SR1.pdf", "Data sheet", "Security Rated Doors — SR1", "LPCB-certified LPS 1175 SR1 steel doorsets: sizes, applications and options."),
         (f"{DS}Steel-Security-Rated-SR2.pdf", "Data sheet", "Security Rated Doors — SR2", "LPCB-certified LPS 1175 SR2 steel doorsets: sizes, applications and options."),
-        (f"{DS}SR2-Fire-Protect.pdf", "Data sheet", "SR2 Fire Protect", "LPS 1175 SR2 security and EN 1634-1 fire resistance up to 120 minutes in one doorset."),
+        (f"{DS}SR2-Fire-Protect.pdf", "Data sheet", "SR2 Fire Protect", "LPS 1175 SR2 security and <span class=\"nowrap\">EN 1634-1</span> fire resistance up to 120 minutes in one doorset."),
         (f"{DS}Steel-Security-Rated-SR3.pdf", "Data sheet", "Security Rated Doors — SR3", "LPCB-certified LPS 1175 SR3 steel doorsets: sizes, applications and options."),
         (f"{DS}Steel-Security-Rated-SR4.pdf", "Data sheet", "Security Rated Doors — SR4", "LPCB-certified LPS 1175 SR4 steel doorsets: sizes, applications and options."),
-        (f"{DS}Steel-Fire-Rated-Doors.pdf", "Data sheet", "Fire Rated Doors", "Steel doorsets tested to EN 1634-1 as complete assemblies."),
-        (f"{DS}Multi-Storey-Car-Park.pdf", "Data sheet", "Car Park Doors", "EN 1634-1 fire rated doorsets for multi-storey and underground car parks."),
+        (f"{DS}Steel-Fire-Rated-Doors.pdf", "Data sheet", "Fire Rated Doors", "Steel doorsets tested to <span class=\"nowrap\">EN 1634-1</span> as complete assemblies."),
+        (f"{DS}Multi-Storey-Car-Park.pdf", "Data sheet", "Car Park Doors", "<span class=\"nowrap\">EN 1634-1</span> fire rated doorsets for multi-storey and underground car parks."),
         (f"{DS}Steel-Flood-Rated.pdf", "Data sheet", "Flood-Line Doors", "Flood-Line steel flood doors: sizes, applications and options."),
         (f"{DS}Steel-Thermal-Doors.pdf", "Data sheet", "Therma-Line Thermal Doors", "Thermally efficient doorsets with U-values as low as 1.3 W/m²K."),
         (f"{DS}Streamline-Door.pdf", "Data sheet", "Streamline Doors", "Bespoke steel doors for commercial and industrial applications."),

@@ -16,9 +16,12 @@ const { pathToFileURL } = require("url");
 const SRC = path.join(__dirname, "brochure.html");
 const OUT = path.join(__dirname, "..", "public", "files", "Design-and-Supply-Company-Brochure.pdf");
 
+// Newer Edge installs keep the browser in EdgeCore\<version>\ instead of Edge\Application\.
+const EDGE_CORE = "C:\\Program Files (x86)\\Microsoft\\EdgeCore";
 const EDGE = [
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  ...(fs.existsSync(EDGE_CORE) ? fs.readdirSync(EDGE_CORE).map((v) => path.join(EDGE_CORE, v, "msedge.exe")) : []),
 ].find((p) => fs.existsSync(p));
 if (!EDGE) throw new Error("Microsoft Edge not found.");
 
