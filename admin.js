@@ -70,7 +70,7 @@ function page(title, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>${esc(title)} | Design &amp; Supply Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${CSS_HREF}">
 <link rel="icon" href="/images/favicon.png">
 </head><body>
@@ -95,7 +95,7 @@ router.get("/login", (req, res) => {
       page("Unavailable", `<h1>Admin not configured</h1><p style="color:var(--slate)">Set the <b>ADMIN_PASSWORD</b> environment variable to enable the admin.</p>`)
     );
   }
-  const bad = req.query.bad ? `<p style="color:#b00">Incorrect password.</p>` : "";
+  const bad = req.query.bad ? `<p class="notice notice-error">Incorrect password.</p>` : "";
   res.send(
     page(
       "Log in",
@@ -170,7 +170,7 @@ router.get("/spec-pack", (req, res) => {
     : `<p style="margin:0 0 18px;color:var(--slate)"><b>DesignForce:</b> not connected yet — set <code>DESIGNFORCE_MARKETING_URL</code> and <code>DESIGNFORCE_MARKETING_KEY</code> on Railway. Until then, use the CSV.</p>`;
   res.send(page("Spec pack requests", `<h1>Spec pack <em style="font-style:normal;color:var(--accent)">requests</em></h1>
     <p style="color:var(--slate);max-width:760px">People who asked for the specification pack on the downloads page. Only those marked <b>Opted in</b> ticked the box for product news, so only they should go into marketing campaigns. The CSV includes the consent wording each person agreed to.</p>
-    <p style="margin:18px 0 18px"><a class="btn btn-outline-dark" href="/admin/spec-pack.csv" style="border:1px solid var(--line);color:var(--ink)">Download CSV</a> <span style="margin-left:12px;color:var(--slate)">${all.length} requests · ${opted} opted in</span></p>
+    <p style="margin:18px 0 18px"><a class="btn btn-dark" href="/admin/spec-pack.csv">Download CSV</a> <span style="margin-left:12px;color:var(--slate)">${all.length} requests · ${opted} opted in</span></p>
     ${synced}${dfLine}
     <table class="admin-table"><tr><th>Requested</th><th>Name</th><th>Company</th><th>Marketing</th><th>Pack email</th><th>DesignForce</th><th>Ref</th></tr>${rowsHtml}</table>`));
 });
@@ -233,29 +233,29 @@ function form(post, type) {
   return page(
     post ? "Edit" : "New",
     `<style>
-    .img-upload .drop{border:2px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--slate);cursor:pointer;background:#fafcfb;transition:border-color .15s,background .15s}
+    .img-upload .drop{border:2px dashed var(--line);padding:20px;text-align:center;color:var(--slate);cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
     .img-upload .drop.over{border-color:var(--accent);background:var(--accent-soft)}
     .img-preview{position:relative;display:inline-block;margin-bottom:10px}
-    .img-preview img{max-width:280px;max-height:180px;border:1px solid var(--line);border-radius:8px;display:block}
-    .img-preview button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#b00;color:#fff;cursor:pointer;font-size:15px;line-height:1}
-    .ed-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--mist);padding:7px 9px}
-    .ed-bar button{border:1px solid transparent;background:none;border-radius:6px;padding:5px 10px;font-size:13.5px;color:var(--ink);cursor:pointer;line-height:1.2}
+    .img-preview img{max-width:280px;max-height:180px;border:1px solid var(--line);display:block}
+    .img-preview button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:2px;border:0;background:#b00;color:#fff;cursor:pointer;font-size:15px;line-height:1}
+    .ed-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid var(--field-border);border-bottom:0;border-radius:2px 2px 0 0;background:var(--mist);padding:7px 9px}
+    .ed-bar button{border:1px solid transparent;background:none;border-radius:2px;padding:5px 10px;font-size:13.5px;color:var(--ink);cursor:pointer;line-height:1.2}
     .ed-bar button:hover{background:#fff;border-color:var(--line)}
     .ed-bar button.on{background:#fff;border-color:var(--accent);color:var(--accent)}
-    .ed-bar select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13.5px;background:#fff;color:var(--ink)}
+    .ed-bar select{border:1px solid var(--field-border);border-radius:var(--radius-sm);padding:5px 8px;font-size:13.5px;background:#fff;color:var(--ink)}
     .ed-sep{width:1px;height:20px;background:var(--line);margin:0 4px}
-    .ed-area{border:1px solid var(--line);border-radius:0 0 8px 8px;background:#fff;min-height:420px;padding:18px 20px;font-size:16px;line-height:1.65;color:var(--ink);outline:none;overflow-y:auto}
-    .ed-area:focus{border-color:var(--accent)}
+    .ed-area{border:1px solid var(--field-border);border-radius:0 0 2px 2px;background:#fff;min-height:420px;padding:18px 20px;font-size:16px;line-height:1.65;color:var(--ink);outline:none;overflow-y:auto}
+    .ed-area:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
     .ed-area p{margin:0 0 14px;color:var(--slate)}
-    .ed-area h2{font-size:24px;margin:22px 0 10px;color:var(--ink)}
-    .ed-area h3{font-size:19px;margin:18px 0 8px;color:var(--ink)}
+    .ed-area h2{font-size:24px;margin:22px 0 10px}
+    .ed-area h3{font-size:19px;margin:18px 0 8px}
     .ed-area ul,.ed-area ol{padding-left:24px;margin:0 0 14px;color:var(--slate)}
     .ed-area ul{list-style:disc}.ed-area ol{list-style:decimal}
     .ed-area li{margin-bottom:6px}
     .ed-area blockquote{border-left:3px solid var(--accent);padding-left:16px;margin:16px 0;color:var(--ink)}
     .ed-area a{color:var(--accent);text-decoration:underline}
     .ed-area strong,.ed-area b{color:var(--ink)}
-    .ed-area img{max-width:100%;height:auto;border-radius:8px}
+    .ed-area img{max-width:100%;height:auto}
     </style>
     <h1>${post ? "Edit" : "New"} <em style="font-style:normal;color:var(--accent)">${esc(TYPE_LABEL[t] || t)}</em></h1>
     <form method="post" action="${action}" class="form" style="margin-top:24px;max-width:900px">

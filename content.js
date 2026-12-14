@@ -32,6 +32,9 @@ const TYPES = {
   },
 };
 
+// A spaced dash in a title stays with the word before it, so a wrapped title never starts a line with it.
+const tieDash = (s) => s.replace(/ ([-–—]) /g, "&nbsp;$1 ");
+
 function esc(s) {
   return String(s == null ? "" : s)
     .replace(/&/g, "&amp;")
@@ -85,13 +88,13 @@ function isoDate(value) {
 function cardHtml(post) {
   const img = post.image
     ? `<div class="card-visual photo"><img src="${esc(post.image)}" alt="${esc(post.title)}" loading="lazy"></div>`
-    : "";
+    : `<div class="card-visual" aria-hidden="true"><img src="/images/brand/D_S_v3_DESIGN_SUPPLY_LOGO_DARK_ALT.svg" alt="" width="1263" height="711" loading="lazy"></div>`;
   const meta = post.category ? `<div class="meta">${esc(post.category)}</div>` : "";
   const excerpt = post.excerpt ? `<p>${esc(post.excerpt)}</p>` : "";
   return `<a class="card post-card reveal" href="${urlFor(post)}">
         ${img}
         ${meta}
-        <h3>${esc(post.title)}</h3>
+        <h3>${tieDash(esc(post.title))}</h3>
         ${excerpt}
         <span class="card-link">Read more</span>
       </a>`;
@@ -128,7 +131,7 @@ function renderArticle(key, post) {
 
   const seo = [
     `<link rel="canonical" href="${canonical}">`,
-    `<meta name="theme-color" content="#0e6551">`,
+    `<meta name="theme-color" content="#056551">`,
     `<meta property="og:site_name" content="Design &amp; Supply">`,
     `<meta property="og:locale" content="en_GB">`,
     `<meta property="og:type" content="article">`,
@@ -164,10 +167,10 @@ function renderArticle(key, post) {
     })}</script>`,
   ].join("\n");
 
-  const breadcrumb = `<a href="/">Home</a> / <a href="/${key}">${esc(cfg.label)}</a> / ${esc(post.title)}`;
+  const breadcrumb = `<a href="/">Home</a> / <a href="/${key}">${esc(cfg.label)}</a> / ${tieDash(esc(post.title))}`;
 
   const map = {
-    "{{TITLE}}": esc(post.title),
+    "{{TITLE}}": tieDash(esc(post.title)),
     "{{EXCERPT}}": esc(post.excerpt || ""),
     "{{CATEGORY}}": esc(post.category || cfg.label),
     "{{DATE}}": formatDate(post.published_at),

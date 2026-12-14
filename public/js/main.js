@@ -94,8 +94,8 @@
         e.preventDefault();
         var msg = document.getElementById("formMessage");
         var field = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
-        var show = function (text) {
-          if (msg) { msg.style.display = "block"; msg.textContent = text; }
+        var show = function (text, failed) {
+          if (msg) { msg.style.display = "block"; msg.className = failed ? "notice notice-error" : "notice"; msg.textContent = text; }
         };
         fetch("/api/contact", {
           method: "POST",
@@ -122,7 +122,7 @@
           show("Thank you — your enquiry has been received. Our team will be in touch shortly.");
           form.reset();
         }).catch(function () {
-          show("Sorry, something went wrong sending your enquiry. Please email sales@designandsupply.co.uk or call 01685 350 114.");
+          show("Sorry, something went wrong sending your enquiry. Please email sales@designandsupply.co.uk or call 01685 350 114.", true);
         });
       });
     }

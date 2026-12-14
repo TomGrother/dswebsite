@@ -94,20 +94,20 @@ function page(title, body, opts = {}) {
     ? `<div class="portal-tabs"><a href="/portal">My Orders</a>${staff ? '<a href="/portal/admin">Admin</a>' : '<a href="/portal/preferences">Email preferences</a>'}</div>`
     : "";
   const right = user
-    ? `<div><span style="color:#9ab0a8">${esc(user.display_name || user.email)}</span> &nbsp;&nbsp; <a href="/portal/logout">Log out</a></div>`
+    ? `<div><span style="color:var(--mist)">${esc(user.display_name || user.email)}</span> &nbsp;&nbsp; <a href="/portal/logout">Log out</a></div>`
     : "";
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>${esc(title)} | Design &amp; Supply Customer Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${CSS_HREF}">
 <link rel="icon" href="/images/favicon.png">
 </head><body data-page="portal">
 ${SITE_HEADER}
 <div class="portal-bar"><div class="container">
   <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
-    <a href="/portal" style="font-family:var(--font-display);font-size:17px;letter-spacing:1px;text-transform:uppercase">Customer Portal</a>
+    <a href="/portal" style="font-size:17px">Customer Portal</a>
     ${tabs}
   </div>
   ${right}
@@ -199,7 +199,7 @@ function renderDoorRow(door, opts = {}) {
     }
   }
   if (opts.showRef) parts.push(`Acc: ${esc(door.customer_acc_ref)}`);
-  const metaText = parts.length ? parts.join(" &nbsp;·&nbsp; ") + " &nbsp;·&nbsp; " : "";
+  const metaText = parts.map((p) => `<span>${p}</span>`).join(""); // spaced by CSS gap: nothing dangles when it wraps
   return `<div class="door-row">
     <div class="door-row-top">
       <b><span class="door-no">Door #${esc(door.id)}</span>${doorRef ? " " + doorRef : ""} ${esc(door.door_type_description || "Doorset")}</b>
@@ -233,12 +233,12 @@ function renderOrder(o, opts = {}) {
 // ---- login / logout --------------------------------------------------------
 router.get("/login", (req, res) => {
   if (auth.currentUser(req)) return res.redirect("/portal");
-  const bad = req.query.bad ? '<p style="color:#b00;margin-bottom:14px">Incorrect email or password.</p>' : "";
+  const bad = req.query.bad ? '<p class="notice notice-error">Incorrect email or password.</p>' : "";
   const okNote = req.query.reset
-    ? '<p style="color:var(--accent-dark);background:var(--accent-soft);padding:10px 14px;border-radius:8px;margin-bottom:14px">Your password has been reset — please sign in with your new password.</p>'
+    ? '<p class="notice">Your password has been reset — please sign in with your new password.</p>'
     : "";
   const disabled = !auth.hasSecret()
-    ? '<p style="color:#b00">Login is unavailable until SESSION_SECRET is configured.</p>'
+    ? '<p class="notice notice-error">Login is unavailable until SESSION_SECRET is configured.</p>'
     : "";
   const next = esc(req.query.next || "/portal");
   res.send(
@@ -253,7 +253,7 @@ router.get("/login", (req, res) => {
           <input type="hidden" name="next" value="${next}">
           <div><label for="email">Email</label><input type="email" id="email" name="email" required autofocus autocomplete="username"></div>
           <div><label for="password">Password</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
-          <div style="text-align:right;margin-top:-6px"><a href="/portal/forgot" style="font-size:13px;color:var(--slate)">Forgot your password?</a></div>
+          <div style="text-align:right;margin-top:-6px"><a href="/portal/forgot" style="font-size:13px">Forgot your password?</a></div>
           <div><button class="btn btn-primary" type="submit">Sign in</button></div>
         </form>
         <p style="color:var(--slate);font-size:14px;margin-top:22px">No account yet? <a href="/portal/request-access" style="color:var(--accent);font-weight:600">Request access</a> and we'll set you up — or call <a href="tel:01685350114">01685 350 114</a>.</p>
@@ -269,14 +269,14 @@ router.get("/request-access", (req, res) => {
     ? `<div class="auth-wrap">
         <span class="kicker">Order Hub</span>
         <h1>Request <em style="font-style:normal;color:var(--accent)">Received</em></h1>
-        <p style="color:var(--accent-dark);background:var(--accent-soft);padding:12px 14px;border-radius:8px;margin:8px 0 18px">Thanks — we've got your details and a member of the team will set up your login and be in touch shortly.</p>
+        <p class="notice">Thanks — we've got your details and a member of the team will set up your login and be in touch shortly.</p>
         <p style="color:var(--slate);font-size:14px"><a href="/portal/login">&larr; Back to sign in</a></p>
       </div>`
     : null;
   if (sent) return res.send(page("Request access", sent));
 
   const bad = req.query.bad
-    ? '<p style="color:#b00;margin-bottom:14px">Please add your company, your name and a valid email so we can set you up.</p>'
+    ? '<p class="notice notice-error">Please add your company, your name and a valid email so we can set you up.</p>'
     : "";
   res.send(
     page(
@@ -338,7 +338,7 @@ router.post("/request-access", async (req, res) => {
 router.get("/forgot", (req, res) => {
   if (auth.currentUser(req)) return res.redirect("/portal");
   const sent = req.query.sent
-    ? '<p style="color:var(--accent-dark);background:var(--accent-soft);padding:12px 14px;border-radius:8px;margin-bottom:14px">If an account exists for that email, we\'ve sent a link to reset your password. It expires in 60 minutes — please check your inbox (and spam).</p>'
+    ? '<p class="notice">If an account exists for that email, we\'ve sent a link to reset your password. It expires in 60 minutes — please check your inbox (and spam).</p>'
     : "";
   const form = req.query.sent
     ? ""
@@ -395,7 +395,7 @@ router.get("/reset", (req, res) => {
       )
     );
   }
-  const bad = req.query.bad ? `<p style="color:#b00;margin-bottom:14px">${esc(req.query.bad)}</p>` : "";
+  const bad = req.query.bad ? `<p class="notice notice-error">${esc(req.query.bad)}</p>` : "";
   res.send(
     page(
       "Reset password",
@@ -494,17 +494,17 @@ function hourSelect(name, selected) {
   for (let h = 6; h <= 20; h++) {
     opts += `<option value="${h}"${h === Number(selected) ? " selected" : ""}>${hourLabel(h)}</option>`;
   }
-  return `<select name="${name}" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px">${opts}</select>`;
+  return `<select name="${name}" style="padding:7px 10px;border:1px solid var(--field-border, var(--slate));border-radius:2px;font-size:14px">${opts}</select>`;
 }
 
 function prefsBody(user, msg) {
   const p = store.getPrefs(user.id) || {};
   const off = !notify.isEnabled()
-    ? `<p style="background:#fff3ec;color:#9a3412;border:1px solid #f2c4a3;padding:10px 16px;border-radius:8px">Email sending is not switched on yet — your choices are saved, but no emails go out until it's enabled on the server.</p>`
+    ? `<p class="notice notice-warn">Email sending is not switched on yet — your choices are saved, but no emails go out until it's enabled on the server.</p>`
     : "";
   return `<span class="kicker">Order Hub</span><h1>Email <em style="font-style:normal;color:var(--accent)">Preferences</em></h1>
     <p style="color:var(--slate);margin:6px 0 22px">Choose which emails you'd like and when they arrive. Changes take effect from the next day's send.</p>
-    ${msg ? `<p style="background:var(--accent-soft);color:var(--accent-dark);padding:10px 16px;border-radius:8px">${esc(msg)}</p>` : ""}
+    ${msg ? `<p class="notice">${esc(msg)}</p>` : ""}
     ${off}
     <form method="post" action="/portal/preferences" style="max-width:640px">
       <div class="pref-card">
@@ -538,17 +538,17 @@ router.post("/preferences", auth.requireUser, (req, res) => {
 
 // ---- change password (customer; forced on first login) ---------------------
 function changePasswordBody(user, { error, forced } = {}) {
-  return `<span class="kicker">Order Hub</span><h1>${forced ? "Set your " : "Change your "}<em style="font-style:normal;color:var(--accent)">password</em></h1>
+  return `<div class="auth-wrap"><span class="kicker">Order Hub</span><h1>${forced ? "Set your " : "Change your "}<em style="font-style:normal;color:var(--accent)">password</em></h1>
     ${forced
-      ? `<p style="background:#fff3ec;color:#9a3412;border:1px solid #f2c4a3;padding:10px 16px;border-radius:8px">You're signed in with a temporary password. Please set your own to continue.</p>`
+      ? `<p class="notice notice-warn">You're signed in with a temporary password. Please set your own to continue.</p>`
       : `<p style="color:var(--slate);margin:6px 0 18px">Choose a new password for your account.</p>`}
-    ${error ? `<p style="background:#fdecec;color:#a12020;border:1px solid #f0caca;padding:10px 16px;border-radius:8px">${esc(error)}</p>` : ""}
-    <form method="post" action="/portal/change-password" class="form" style="max-width:420px">
+    ${error ? `<p class="notice notice-error">${esc(error)}</p>` : ""}
+    <form method="post" action="/portal/change-password" class="form">
       <div><label for="password">New password</label><input type="password" id="password" name="password" required autocomplete="new-password" autofocus></div>
-      <div style="margin-top:12px"><label for="confirm">Confirm new password</label><input type="password" id="confirm" name="confirm" required autocomplete="new-password"></div>
+      <div><label for="confirm">Confirm new password</label><input type="password" id="confirm" name="confirm" required autocomplete="new-password"></div>
       <p style="color:var(--slate);font-size:13px;margin:10px 0 14px">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</p>
-      <button class="btn btn-primary" type="submit">Save password</button>
-    </form>`;
+      <div><button class="btn btn-primary" type="submit">Save password</button></div>
+    </form></div>`;
 }
 
 router.get("/change-password", auth.requireUser, (req, res) => {
@@ -575,7 +575,7 @@ admin.get("/", (req, res) => {
   const pendingAccess = store.pendingAccessRequestCount();
   const last = store.lastSync();
   const syncLine = last
-    ? `${last.status === "ok" ? "✓" : "⚠"} ${esc(last.ran_at)} — received ${last.rows_received ?? "?"}, upserted ${last.rows_upserted ?? "?"}, removed ${last.rows_removed ?? "?"}${last.message ? " — " + esc(last.message) : ""}`
+    ? `${last.status === "ok" ? "✓" : "⚠︎"} ${esc(last.ran_at)} — received ${last.rows_received ?? "?"}, upserted ${last.rows_upserted ?? "?"}, removed ${last.rows_removed ?? "?"}${last.message ? " — " + esc(last.message) : ""}`
     : "No sync has run yet.";
   const lastDigest = store.lastDigest();
   const digestLine = !notify.isEnabled()
@@ -584,7 +584,7 @@ admin.get("/", (req, res) => {
       ? `Last summary: ${esc(lastDigest.digest_date)} — ${lastDigest.recipients ?? 0} email(s), ${lastDigest.events ?? 0} change(s).`
       : "Enabled — no summary has been sent yet.";
   const msg = req.query.msg
-    ? `<p style="background:var(--accent-soft);color:var(--accent-dark);padding:10px 16px;border-radius:8px">${esc(req.query.msg)}</p>`
+    ? `<p class="notice">${esc(req.query.msg)}</p>`
     : "";
   const sendBtn = notify.isEnabled()
     ? `<form method="post" action="/portal/admin/digest/run" style="margin-top:10px" onsubmit="return confirm('Send the summary email now to every customer with pending updates?')">
@@ -595,7 +595,7 @@ admin.get("/", (req, res) => {
     ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
         <p style="color:var(--slate);font-size:13px;margin-bottom:6px">Or email every customer a full snapshot of their current orders &amp; production stages now:</p>
         <form method="post" action="/portal/admin/orders-email/run" onsubmit="return confirm('Email EVERY customer with live orders a snapshot of their current orders and production stages now?')">
-          <button type="submit" style="display:inline-block;background:#fff;border:1px solid var(--accent);color:var(--accent);font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;cursor:pointer">Email all customers their orders</button>
+          <button type="submit" style="display:inline-block;background:#fff;border:1px solid var(--accent);color:var(--accent);font-weight:600;font-size:14px;padding:10px 20px;border-radius:2px;cursor:pointer">Email all customers their orders</button>
         </form>
       </div>`
     : "";
@@ -618,7 +618,7 @@ admin.get("/", (req, res) => {
       </div>
       <div class="grid grid-2" style="margin-top:22px">
         <div class="card"><h3>Sync Health</h3><p style="color:var(--slate)">${syncLine}</p><a class="card-link" href="/portal/admin/sync">View sync log</a></div>
-        <div class="card"><h3>Customer Notifications</h3><p style="color:var(--slate)">${digestLine}</p><p style="color:var(--slate);font-size:13px">A once-a-day summary of packed, on-hold and new-door updates is emailed to each customer automatically.</p>${sendBtn}${broadcastBtn}</div>
+        <div class="card"><h3>Customer Notifications</h3><p style="color:var(--slate)">${digestLine}</p><p style="color:var(--slate);font-size:13px;margin-top:8px">A once-a-day summary of packed, on-hold and new-door updates is emailed to each customer automatically.</p>${sendBtn}${broadcastBtn}</div>
       </div>`,
       { user: req.portalUser }
     )
@@ -682,7 +682,7 @@ function accountsBody(msg, meId) {
     .map((u) => {
       const overrides = auth.listOverrides(u.id);
       const ovHtml = overrides.length
-        ? overrides.map((o) => `<span class="pill pill-live">${esc(o.customer_acc_ref)} <form method="post" action="/portal/admin/overrides/${o.id}/delete" style="display:inline" onsubmit="return confirm('Remove override?')"><button type="submit" title="Remove override" style="background:none;border:0;color:#b00;cursor:pointer;padding:0;font:inherit">×</button></form></span>`).join(" ")
+        ? overrides.map((o) => `<span class="pill pill-live">${esc(o.customer_acc_ref)} <form method="post" action="/portal/admin/overrides/${o.id}/delete" style="display:inline" onsubmit="return confirm('Remove override?')"><button type="submit" title="Remove override" style="background:none;border:0;color:inherit;cursor:pointer;padding:0;font:inherit">×</button></form></span>`).join(" ")
         : (u.role === "staff" ? '<span style="color:var(--slate)">all (staff)</span>' : '<span style="color:var(--slate)">by domain</span>');
       return `<tr>
         <td><b>${esc(u.email)}</b>${u.display_name ? "<br><span style='color:var(--slate);font-size:13px'>" + esc(u.display_name) + "</span>" : ""}</td>
@@ -690,23 +690,23 @@ function accountsBody(msg, meId) {
         <td><span class="pill ${u.is_active ? "pill-live" : "pill-draft"}">${u.is_active ? "Active" : "Disabled"}</span></td>
         <td>${ovHtml}
           <form method="post" action="/portal/admin/accounts/${u.id}/override" style="margin-top:6px;display:flex;gap:6px">
-            <input type="text" name="ref" placeholder="add ref override" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px">
+            <input type="text" name="ref" placeholder="add ref override" style="padding:5px 8px;border:1px solid var(--field-border, var(--slate));border-radius:2px;font-size:13px">
             <button class="btn btn-dark" style="padding:5px 12px;font-size:13px" type="submit">+</button>
           </form>
         </td>
         <td style="white-space:nowrap">
           <form method="post" action="/portal/admin/accounts/${u.id}/password" style="display:flex;gap:6px;margin-bottom:6px">
-            <input type="text" name="password" placeholder="new password" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px">
+            <input type="text" name="password" placeholder="new password" style="padding:5px 8px;border:1px solid var(--field-border, var(--slate));border-radius:2px;font-size:13px">
             <button class="btn btn-dark" style="padding:5px 10px;font-size:13px" type="submit">Set</button>
           </form>
-          <form method="post" action="/portal/admin/accounts/${u.id}/toggle" style="display:inline"><button type="submit" style="background:none;border:0;color:${u.is_active ? "#b7791f" : "var(--accent)"};cursor:pointer;padding:0;font:inherit">${u.is_active ? "Disable" : "Enable"}</button></form>${u.id === meId ? "" : ` &nbsp;·&nbsp; <form method="post" action="/portal/admin/accounts/${u.id}/delete" style="display:inline" onsubmit="return confirm('Permanently delete this account? This cannot be undone.')"><button type="submit" style="background:none;border:0;color:#b00;cursor:pointer;padding:0;font:inherit">Delete</button></form>`}
+          <form method="post" action="/portal/admin/accounts/${u.id}/toggle" style="display:inline"><button type="submit" style="background:none;border:0;color:${u.is_active ? "#9a3412" : "var(--accent)"};cursor:pointer;padding:0;font:inherit">${u.is_active ? "Disable" : "Enable"}</button></form>${u.id === meId ? "" : ` &nbsp;·&nbsp; <form method="post" action="/portal/admin/accounts/${u.id}/delete" style="display:inline" onsubmit="return confirm('Permanently delete this account? This cannot be undone.')"><button type="submit" style="background:none;border:0;color:#b00;cursor:pointer;padding:0;font:inherit">Delete</button></form>`}
         </td>
       </tr>`;
     })
     .join("");
   return `<a class="card-link" href="/portal/admin">&larr; Dashboard</a>
     <h1 style="margin-top:12px">Customer <em style="font-style:normal;color:var(--accent)">Accounts</em></h1>
-    ${msg ? `<p style="background:var(--accent-soft);color:var(--accent-dark);padding:10px 16px;border-radius:8px">${esc(msg)}</p>` : ""}
+    ${msg ? `<p class="notice">${esc(msg)}</p>` : ""}
     <div class="card" style="margin:20px 0">
       <h3>Create account</h3>
       <form method="post" action="/portal/admin/accounts" class="form" style="margin-top:14px">
@@ -749,9 +749,9 @@ admin.post("/accounts", async (req, res) => {
       }
     }
     const detail = (role === "customer" ? "They'll be asked to set their own password on first sign-in." : "") + emailNote;
-    const notice = `<div style="background:var(--accent-soft);color:var(--accent-dark);padding:14px 18px;border-radius:8px;margin-bottom:18px">
+    const notice = `<div class="notice">
       <b>Account created for ${esc(user.email)}.</b><br>
-      Temporary password: <code style="background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 8px;font-size:15px">${esc(tempPw)}</code>
+      Temporary password: <code style="background:#fff;border:1px solid var(--line);padding:2px 8px;font-size:15px">${esc(tempPw)}</code>
       ${detail ? `<div style="font-size:13px;margin-top:6px">${detail}</div>` : ""}
     </div>`;
     res.send(page("Accounts", notice + accountsBody("", req.portalUser.id), { user: req.portalUser }));
@@ -793,7 +793,7 @@ admin.get("/mappings", (req, res) => {
   const rows = maps.length
     ? maps.map((m) => `<tr><td><b>${esc(m.domain)}</b></td><td>${esc(m.customer_acc_ref)}</td><td><form method="post" action="/portal/admin/mappings/${m.id}/delete"><button type="submit" style="background:none;border:0;color:#b00;cursor:pointer;padding:0;font:inherit" onclick="return confirm('Remove mapping?')">Remove</button></form></td></tr>`).join("")
     : '<tr><td colspan="3" style="color:var(--slate)">No mappings yet.</td></tr>';
-  const msg = req.query.msg ? `<p style="background:var(--accent-soft);color:var(--accent-dark);padding:10px 16px;border-radius:8px">${esc(req.query.msg)}</p>` : "";
+  const msg = req.query.msg ? `<p class="notice">${esc(req.query.msg)}</p>` : "";
   res.send(
     page(
       "Domain Mappings",
@@ -929,13 +929,14 @@ admin.get("/stats", (req, res) => {
     .join("");
 
   body += `<style>
-    .lc-chart{display:flex;align-items:flex-end;gap:5px;height:200px;padding:14px 4px 0;min-width:640px}
+    .lc-chart{display:flex;align-items:flex-end;gap:5px;height:200px;padding:14px 4px 0}
     .lc-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
     .lc-val{font-size:11px;color:var(--slate);line-height:1;margin-bottom:3px;height:12px}
-    .lc-bar{width:100%;max-width:26px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px;transition:opacity .15s}
-    .lc-bar.zero{background:#e2e9e6}
+    .lc-bar{width:100%;max-width:26px;background:var(--accent);min-height:2px;transition:opacity .15s}
+    .lc-bar.zero{background:var(--line)}
     .lc-col:hover .lc-bar{opacity:.78}
-    .lc-x{font-size:10px;color:#9ab0a8;margin-top:6px}
+    .lc-x{font-size:10px;color:var(--slate);margin-top:6px}
+    @media (max-width:640px){.lc-chart{gap:2px}.lc-x{font-size:9px}.lc-col:nth-child(odd) .lc-x{visibility:hidden}}
   </style>
   <div class="spec-strip" style="margin:0 0 26px">
     <div><b>${totals.logins}</b><span>Total sign-ins</span></div>
@@ -967,7 +968,7 @@ admin.get("/access-requests", (req, res) => {
     ? reqs.map((r) => {
         const when = fmtSyncStamp(r.created_at);
         const done = r.status === "done";
-        return `<tr${done ? ' style="opacity:.55"' : ""}>
+        return `<tr${done ? ' style="background:var(--mist)"' : ""}>
           <td style="white-space:nowrap" title="${esc(when.abs)}">${esc(when.abs || r.created_at)}</td>
           <td><b>${esc(r.company || "—")}</b></td>
           <td>${esc(r.name || "—")}</td>
@@ -980,7 +981,7 @@ admin.get("/access-requests", (req, res) => {
         </tr>`;
       }).join("")
     : '<tr><td colspan="7" style="color:var(--slate)">No access requests yet.</td></tr>';
-  const msg = req.query.msg ? `<p style="background:var(--accent-soft);color:var(--accent-dark);padding:10px 16px;border-radius:8px">${esc(req.query.msg)}</p>` : "";
+  const msg = req.query.msg ? `<p class="notice">${esc(req.query.msg)}</p>` : "";
   res.send(
     page(
       "Access Requests",

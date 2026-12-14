@@ -167,7 +167,7 @@ function seoBlock(file, html) {
   const ogImage = BASE + (OG_IMAGE[file] || DEFAULT_OG_IMAGE);
   const type = file === "shop.html" ? "product" : "website";
   return [
-    `<meta name="theme-color" content="#0e6551">`,
+    `<meta name="theme-color" content="#056551">`,
     `<link rel="canonical" href="${BASE}${slug}">`,
     `<meta property="og:site_name" content="Design &amp; Supply">`,
     `<meta property="og:locale" content="en_GB">`,

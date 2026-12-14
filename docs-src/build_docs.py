@@ -926,7 +926,7 @@ def build_downloads():
         <span class="doc-thumb"><img width="640" height="480" src="/images/docs/{thumb}?v={_ver(thumbs / thumb)}" alt="" loading="lazy" decoding="async"></span>
         <span class="doc-body">
           <span class="doc-kicker">{dkick}</span>
-          <h3>{title}</h3>
+          <h3>{title.replace(' — ', '&nbsp;— ')}</h3>
           <span class="doc-blurb">{blurb}</span>
           <span class="doc-meta">{icon}{meta}</span>
         </span>
