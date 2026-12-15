@@ -27,6 +27,9 @@ const signupLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 8, standardHead
 // All indexable pages ("" = homepage) — used for the sitemap
 const PAGES = [
   { slug: "", priority: "1.0" },
+  { slug: "architects", priority: "0.9" },
+  { slug: "trade", priority: "0.9" },
+  { slug: "main-contractors", priority: "0.9" },
   { slug: "products", priority: "0.9" },
   { slug: "steel-doors", priority: "0.9" },
   { slug: "security-doors", priority: "0.9" },

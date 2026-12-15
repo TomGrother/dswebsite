@@ -48,6 +48,20 @@
         var open = document.body.classList.toggle("nav-open");
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
       });
+      // Escape closes the menu and returns focus to the toggle; tabbing out of the menu closes it,
+      // so focus never sits on a link hidden behind the open panel.
+      var nav = document.getElementById("nav");
+      var closeNav = function (refocus) {
+        document.body.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+        if (refocus) toggle.focus();
+      };
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && document.body.classList.contains("nav-open")) closeNav(true);
+      });
+      if (nav) document.addEventListener("focusin", function (e) {
+        if (document.body.classList.contains("nav-open") && !nav.contains(e.target) && e.target !== toggle) closeNav(false);
+      });
     }
 
     // On mobile, tapping a parent item with a dropdown expands it first
@@ -119,7 +133,7 @@
           })
         }).then(function (r) {
           if (!r.ok) throw new Error("bad status");
-          show("Thank you — your enquiry has been received. Our team will be in touch shortly.");
+          show("Thank you. Your enquiry has been received. Our team will be in touch shortly.");
           form.reset();
         }).catch(function () {
           show("Sorry, something went wrong sending your enquiry. Please email sales@designandsupply.co.uk or call 01685 350 114.", true);

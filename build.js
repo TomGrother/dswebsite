@@ -280,6 +280,13 @@ for (const file of files) {
   if (!html.includes('property="og:title"')) {
     html = html.replace("</head>", seoBlock(file, html) + "\n</head>");
   }
+  // Keep the share tags in step with the page's own title, description and share image on every build.
+  const ogT = extract(html, /<title>([\s\S]*?)<\/title>/i).replace(/"/g, "&quot;");
+  const ogD = extract(html, /<meta name="description" content="([^"]*)"/i);
+  html = html
+    .replace(/(<meta property="og:title" content=")[^"]*"/, (m, a) => a + ogT + '"')
+    .replace(/(<meta property="og:description" content=")[^"]*"/, (m, a) => a + ogD + '"')
+    .replace(/(<meta property="og:image" content=")[^"]*"/, (m, a) => a + BASE + (OG_IMAGE[file] || DEFAULT_OG_IMAGE) + '"');
 
   html = addHeadIcons(html);
   html = addAnalytics(html);

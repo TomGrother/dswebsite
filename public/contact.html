@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact Us | Design &amp; Supply</title>
-<meta name="description" content="Get in touch with Design & Supply — 01685 350 114, sales@designandsupply.co.uk. 13 Pant Industrial Estate, Merthyr Tydfil, CF48 2SR. Open to trade and public.">
+<title>[SEO title · Contact]</title>
+<meta name="description" content="[SEO description · Contact]">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=9a17a102c1">
+<link rel="stylesheet" href="/css/style.css?v=1a69fa5530">
 <link rel="icon" href="/images/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -18,8 +18,8 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://designandsupply.co.uk/contact">
-<meta property="og:title" content="Contact Us | Design &amp; Supply">
-<meta property="og:description" content="Get in touch with Design & Supply — 01685 350 114, sales@designandsupply.co.uk. 13 Pant Industrial Estate, Merthyr Tydfil, CF48 2SR. Open to trade and public.">
+<meta property="og:title" content="[SEO title · Contact]">
+<meta property="og:description" content="[SEO description · Contact]">
 <meta property="og:image" content="https://designandsupply.co.uk/images/products/steel.png">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Design & Supply email tracking -->
@@ -50,6 +50,7 @@
 <script src="/js/consent.js?v=52f1c14304" defer></script>
 </head>
 <body data-page="contact">
+<a class="skip-link" href="#main">Skip to main content</a>
 <!--HEADER-->
 <div class="topbar">
   <div class="container">
@@ -72,9 +73,7 @@
         <li data-nav="about"><a class="nav-link" href="/about">About Us</a>
           <ul class="dropdown">
             <li><a href="/about">Our Story</a></li>
-            <li><a href="/team">Meet the Directors</a></li>
-            <li><a href="/team#sales">Meet the Sales Team</a></li>
-            <li><a href="/team#technical">Meet the Technical Team</a></li>
+            <li><a href="/team">Meet the Team</a></li>
           </ul>
         </li>
         <li data-nav="products"><a class="nav-link" href="/products">Products</a>
@@ -104,38 +103,44 @@
         <li data-nav="contact"><a class="nav-link" href="/contact">Contact</a></li>
       </ul>
     </nav>
-    <div class="header-cta"><a class="btn btn-primary" href="/contact">Get a Free Quote</a></div>
+    <div class="header-cta"><a class="btn btn-dark" href="/contact">Get a free quote</a></div>
   </div>
 </div>
 <!--/HEADER-->
 
-<section class="page-hero">
-  <div class="container">
-    <div class="breadcrumb"><a href="/">Home</a> / Contact</div>
-    <h1>Get in <em>Touch</em></h1>
-    <p>Get in touch with us — for free quotations, technical advice, site surveys or anything else. Open to trade and public.</p>
+<!-- Phase one page, built from the section library. Placeholders read [Section · field];
+     replace each with the signed-off copy from the Word document, and each image placeholder
+     with the SharePoint file it names. -->
+<main id="main">
+<section class="lib-hero" data-section="Hero">
+  <div class="lib-hero-media">
+    <div class="ph-img" role="img" aria-label="Image placeholder: Contact / hero"><span>Image: Contact / hero-….jpg</span></div>
+    <div class="lib-lens-side" aria-hidden="true"></div>
+  </div>
+  <div class="container lib-hero-copy">
+    <h1><span class="ph">[SEO H1 · Contact]</span></h1>
+    <p><span class="ph">[Hero · line of copy]</span></p>
+    <a class="btn btn-outline" href="#contactForm"><span class="ph">[Hero · button]</span></a>
+    <p class="lib-hero-name"><strong><span class="ph">[Hero · photo caption · first name]</span></strong> · <span class="ph">[Hero · photo caption · role]</span> · <span class="ph">[Hero · photo caption · location]</span></p>
   </div>
 </section>
 
-<section class="section">
-  <div class="container" style="margin-bottom:56px">
-    <div class="spec-strip reveal"><div><b>Free</b><span>No-obligation quotation</span></div><div><b>Price Match</b><span>Any like-for-like UK manufacturer quote</span></div><div><b>Trade &amp; Public</b><span>Open to all customers</span></div><div><b>Nationwide</b><span>Installation by accredited fitters</span></div></div>
-  </div>
+<section class="section" data-section="Enquiry form">
   <div class="container split">
     <div class="reveal">
-      <span class="kicker">Send an Enquiry</span>
-      <h2>Get in Touch <em>With Us</em></h2>
-      <p style="color:var(--slate);margin-bottom:26px">Receive a free, <span class="nowrap">no-obligation</span> quotation tailored to your needs — ensuring the best protection without any hidden costs.</p>
-      <form class="form" id="contactForm">
+      <span class="kicker"><span class="ph">[Enquiry form · eyebrow]</span></span>
+      <h2><span class="ph">[Enquiry form · headline]</span></h2>
+      <p style="color:var(--slate);margin-bottom:26px"><span class="ph">[Enquiry form · lead]</span></p>
+      <form class="form" id="contactForm" method="post" action="/api/contact">
         <div class="hp" aria-hidden="true"><label for="company">Company (leave blank)</label><input type="text" id="company" name="company" tabindex="-1" autocomplete="off"></div>
         <!-- Filled by the DesignForce tracking script for consented visitors who arrived from a marketing email; empty otherwise. -->
         <input type="hidden" name="df_ref" id="df_ref">
         <div class="form-row">
-          <div><label for="name">Name</label><input type="text" id="name" name="name" required placeholder="Your name"></div>
-          <div><label for="email">Email</label><input type="email" id="email" name="email" required placeholder="you@company.co.uk"></div>
+          <div><label for="name">Name</label><input type="text" id="name" name="name" autocomplete="name" required placeholder="Your name"></div>
+          <div><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required placeholder="you@company.co.uk"></div>
         </div>
         <div class="form-row">
-          <div><label for="phone">Phone (optional)</label><input type="tel" id="phone" name="phone" placeholder="Contact number"></div>
+          <div><label for="phone">Phone (optional)</label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="Contact number"></div>
           <div><label for="subject">Enquiry Type</label>
             <select id="subject" name="subject">
               <option>Free Quotation</option>
@@ -153,37 +158,32 @@
         </div>
         <div><label for="message">Message</label><textarea id="message" name="message" required placeholder="Tell us about your project or requirement..."></textarea></div>
         <label class="consent"><input type="checkbox" required> <span>I agree to the <a href="/privacy-policy">privacy policy</a>.</span></label>
-        <div><button class="btn btn-primary" type="submit">Submit Enquiry</button></div>
+        <div><button class="btn btn-primary" type="submit"><span class="ph">[Enquiry form · button]</span></button></div>
         <div role="status"><div id="formMessage" class="notice" style="display:none"></div></div>
       </form>
     </div>
     <div class="reveal">
       <div class="info-panel">
-        <h3>Contact Details</h3>
+        <h3>Contact details</h3>
         <ul>
           <li>
-            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 012 4.2 2 2 0 014 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 9.9a16 16 0 006.1 6.1l1.2-1.2a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg></span>
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 012 4.2 2 2 0 014 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 9.9a16 16 0 006.1 6.1l1.2-1.2a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg></span>
             <span><b>Phone</b><a href="tel:01685350114">01685 350 114</a></span>
           </li>
           <li>
-            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></span>
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></span>
             <span><b>Email</b><a href="mailto:sales@designandsupply.co.uk">sales@<wbr>designandsupply.co.uk</a></span>
           </li>
           <li>
-            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
             <span><b>Address</b>Design &amp; Supply Ltd.<br>13 Pant Ind. Est., Merthyr Tydfil,<br>Mid Glamorgan, CF48 2SR</span>
-          </li>
-          <li>
-            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></span>
-            <span><b>Open To</b>Trade and public — we price match any genuine <span class="nowrap">like-for-like</span> quote by a UK manufacturer.</span>
           </li>
         </ul>
       </div>
     </div>
   </div>
 </section>
-
-<div class="ribbon">Throughout the decades we have developed our products to cater for almost any requirement — contact us to find the perfect fit</div>
+</main>
 
 <!--FOOTER-->
 <footer class="site-footer">
@@ -201,7 +201,7 @@
     </div>
   </div>
   <div>
-    <h4>Products</h4>
+    <h2>Products</h2>
     <ul>
       <li><a href="/security-doors">Security Rated</a></li>
       <li><a href="/fire-doors">Fire Rated</a></li>
@@ -214,7 +214,7 @@
     </ul>
   </div>
   <div>
-    <h4>Company</h4>
+    <h2>Company</h2>
     <ul>
       <li><a href="/about">About Us</a></li>
       <li><a href="/team">Meet the Team</a></li>
@@ -225,7 +225,7 @@
     </ul>
   </div>
   <div>
-    <h4>Contact</h4>
+    <h2>Contact</h2>
     <ul>
       <li>Design &amp; Supply Ltd.<br>13 Pant Ind. Est., Merthyr Tydfil,<br>Mid Glamorgan, CF48 2SR</li>
       <li><a href="tel:01685350114">01685 350 114</a></li>
@@ -286,7 +286,6 @@
 }
 </script>
 <!--/FOOTER-->
-<script src="/js/main.js?v=a6c0671ec1"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://designandsupply.co.uk/"},{"@type":"ListItem","position":2,"name":"Contact"}]}</script>
+<script src="/js/main.js?v=52e6800e29"></script>
 </body>
 </html>
