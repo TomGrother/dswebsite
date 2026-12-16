@@ -1785,9 +1785,9 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-hero-lg .lib-hero-line { margin-bottom: 12px; font-weight: 600; text-wrap: balance; }
 .lib-hero-buttons { display: flex; flex-wrap: wrap; gap: 16px; }
 @media (min-width: 901px) {
-  /* The headline runs a little wider than the copy so each sentence keeps its own line. The photo
-     caption sits at the foot of the hero, as it does on the homepage slider. */
-  .lib-hero-lg .lib-hero-copy > h1 { max-width: min(580px, 46vw); }
+  /* The headline and buttons run a little wider than the copy, so each sentence keeps its own line and the
+     buttons share a row. The photo caption sits at the foot of the hero, as on the homepage slider. */
+  .lib-hero-lg .lib-hero-copy > h1, .lib-hero-lg .lib-hero-copy > .lib-hero-buttons { max-width: min(580px, 46vw); }
   .lib-hero-lg p.lib-hero-name { position: absolute; left: 0; bottom: 32px; margin: 0; font-size: 13px; line-height: 18px; }
   .lib-hero .ph-img span { max-width: 44%; }
 }
@@ -1824,13 +1824,16 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-proofbar ul:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
 /* Where the items may not all fit, the list runs to the screen edge, so a cut-off item shows there is more. */
 @media (max-width: 1240px) { .lib-proofbar ul { width: 100%; padding-inline: 4%; gap: 12px 24px; } }
+@media (max-width: 420px) { .lib-proofbar li:nth-child(-n+2) { min-width: 38vw; } }
+@media print { .lib-proofbar ul { flex-wrap: wrap; } }
 
 /* Spaced-capital tag: segment names, act labels, contact label. */
 .lib-tag { font-size: 12px; line-height: 16px; letter-spacing: .3em; text-transform: uppercase; color: var(--slate-ink); }
 
 /* Section headlines at the brand h1 size, as in the library boards. */
 .lib-routes h2, .lib-story h2, .lib-range h2, .lib-folk h2, .lib-certs h2, .lib-final h2 { font-size: clamp(28px, 3.4vw, 44px); }
-.lib-headline { font-size: 28px; line-height: 34px; } /* sits under the 48px Design and Supply words */
+.lib-headline { font-size: clamp(22px, 2.3vw, 28px); line-height: 1.22; } /* sits under the 48px Design and Supply words */
+@media (max-width: 900px) { .lib-headline { font-size: 28px; line-height: 34px; } }
 .lib-voices h2.kicker { margin-bottom: 0; }
 
 /* Route cards: photo, segment tag, headline, detail and button. With a mouse the detail covers the photo
@@ -1842,13 +1845,13 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-route-media { position: relative; }
 .lib-route-media > img, .lib-route-media > .ph-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .lib-route-more { margin-bottom: 8px; font-size: 16px; line-height: 24px; color: var(--slate); }
-@media (hover: hover) and (min-width: 641px) {
+@media screen and (hover: hover) and (min-width: 641px) {
   /* min-height: 0 keeps the panel to the photo's shape however long the text is. */
   .lib-route-more { position: absolute; inset: 0 0 auto; aspect-ratio: 4 / 3; min-height: 0; margin: 0; display: flex; align-items: center; padding: 24px; background: var(--pine); color: var(--mist); opacity: 0; transition: opacity .2s ease; }
   .lib-route:hover .lib-route-more, .lib-route:focus-within .lib-route-more { opacity: 1; }
 }
-@media (hover: hover) and (min-width: 901px) and (max-width: 1020px) { .lib-route-more { font-size: 14px; line-height: 20px; } }
-@media (hover: hover) and (min-width: 641px) and (max-width: 900px) { .lib-route-more { inset: 0 auto 0 0; width: 42%; aspect-ratio: auto; } }
+@media screen and (hover: hover) and (min-width: 641px) and (max-width: 1020px) { .lib-route-more { font-size: 14px; line-height: 20px; } }
+@media screen and (hover: hover) and (min-width: 641px) and (max-width: 900px) { .lib-route-more { inset: 0 auto 0 0; width: 42%; aspect-ratio: auto; } }
 .lib-route-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
 .lib-route-body h3 { margin-bottom: 8px; font-size: 20px; line-height: 26px; }
 .lib-route-body .btn { margin-top: auto; }
@@ -1895,6 +1898,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-range-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 24px; }
 .lib-range-tile { display: flex; flex-direction: column; background: var(--mist); color: var(--ink); }
 .lib-range-tile > img, .lib-range-tile > .ph-img { width: 100%; min-height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.lib-range-tile > img, .lib-range-tile > .ph-img { order: -1; } /* the name leads in the page source, so the link's name starts with the product */
 .lib-range-tile h3 { padding: 16px 20px 20px; font-size: 20px; line-height: 26px; }
 .lib-range-tile:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 .lib-range-panel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px; background: var(--forest); color: var(--mist); --heading: var(--mist); --link: var(--mist); --focus: var(--cyan); }
@@ -1902,6 +1906,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-range-panel p { font-size: 16px; line-height: 24px; }
 .lib-range-panel > .btn:only-child { margin-top: auto; }
 @media (min-width: 1021px) and (max-width: 1240px) { .lib-range-panel { padding: 16px; } .lib-range-panel h3 { font-size: 17px; line-height: 23px; } }
+@media (min-width: 1021px) and (max-width: 1280px) { .lib-range-panel > .btn:only-child { align-self: stretch; padding-inline: 0; } }
 .lib-range > .container > .btn { margin-top: 32px; }
 
 /* Customer voices: a large quote beside the customer's photo, then a strip of installs. */
@@ -1988,6 +1993,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .lib-route-media { flex: 0 0 42%; min-height: 200px; }
   .lib-route-media > :is(img, .ph-img) { position: absolute; inset: 0; height: 100%; min-height: 0; aspect-ratio: auto; }
   .lib-voice { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; }
+  .lib-voice:has(> figure + figure) { column-gap: 16px; }
   :is(.lib-story-photo, .lib-certs-photo) > :is(img, .ph-img) { aspect-ratio: 2 / 1; }
   .lib-folk-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* three people share one row */
 }
@@ -1997,7 +2003,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 @media (max-width: 640px) {
   .ds-tile { padding: 16px 18px; gap: 8px 16px; }
   .lib-acts > div, .lib-split-rows > div { grid-template-columns: minmax(0, 1fr); }
-  .lib-hero-lg { --photo-h: 56vw; }
+  .lib-hero-lg { --photo-h: min(56vw, 50vh); }
   .lib-hero-lg .lib-hero-copy > p:not(.kicker, .lib-hero-name) { font-size: 18px; line-height: 27px; }
   .lib-range-grid { gap: 12px; }
   .lib-range-panel, .lib-range-tile:nth-child(odd):has(+ .lib-range-panel) { grid-column: 1 / -1; } /* no half-empty last row */
