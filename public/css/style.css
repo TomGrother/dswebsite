@@ -1331,7 +1331,7 @@ a.card.arch:hover { transform: translateY(-3px); border-color: var(--accent); }
 /* Printing the web page should produce something usable too: the logo, descriptor and phone number,
    then the page title in dark text, as browsers leave out background colours. */
 @media print {
-  .topbar, .header-nav, .header-cta, .nav-toggle, .site-footer, .man-actions, .page-hero .hero-figure { display: none !important; }
+  .topbar, .header-nav, .header-cta, .nav-toggle, .site-footer, .man-actions, .lib-slide-nav, .page-hero .hero-figure { display: none !important; }
   .site-header { position: static; }
   .site-header .header-tel { display: block; }
   .page-hero, .arch-hero { padding: 16px 0; background: none; }
@@ -1820,6 +1820,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-slide-nav { position: absolute; right: max(4%, calc(50% - 590px)); bottom: 28px; display: flex; gap: 8px; }
 .lib-slide-btn { width: 44px; height: 44px; border: 2px solid var(--mist); border-radius: var(--radius-sm); background: var(--pine); color: var(--mist); font-size: 18px; line-height: 1; cursor: pointer; }
 .lib-slide-btn:hover { background: var(--mist); color: var(--pine); }
+.lib-slide-btn svg { display: block; margin: auto; }
 /* The focus ring sits inside the pine button, so it shows over any photo. */
 .lib-slide-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: -6px; }
 @media (max-width: 900px) {
@@ -1842,7 +1843,8 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-proofbar ul:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
 /* Where the items may not all fit, the list runs to the screen edge, so a cut-off item shows there is more. */
 @media (max-width: 1240px) { .lib-proofbar ul { width: 100%; padding-inline: 4%; gap: 12px 24px; } }
-@media (max-width: 420px) { .lib-proofbar li:nth-child(-n+2) { min-width: 38vw; } }
+@media (max-width: 420px) { .lib-proofbar ul:has(img) li:nth-child(-n+2) { min-width: 38vw; } }
+@media (max-width: 640px) { .lib-proofbar ul:not(:has(img)) { flex-wrap: wrap; justify-content: flex-start; } } /* words without logos wrap, so none are off screen */
 @media print { .lib-proofbar ul { flex-wrap: wrap; } }
 
 /* Spaced-capital tag: segment names, act labels, contact label. */
@@ -1945,6 +1947,9 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-folk-head figcaption { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--slate); }
 .lib-folk-head figcaption strong { font-weight: 600; color: var(--forest); }
 .lib-folk-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
+/* A person with a button: the buttons line up, however many lines the captions take. */
+.lib-person { display: flex; flex-direction: column; gap: 12px; }
+.lib-person .btn { align-self: flex-start; margin-top: auto; }
 /* One named person: the photo sits beside the copy and button, not alone in a row of empty columns. */
 .lib-folk-one .lib-folk-grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 641px) {

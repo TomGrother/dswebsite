@@ -101,18 +101,28 @@
       li.addEventListener("mouseleave", function () { if (!link.matches(":focus-visible")) link.blur(); });
     });
 
-    // Hero photo slider (home page): previous/next move one photo at a time and wrap round.
+    // Hero photo slider (home page): a new photo every 3 seconds, wrapping round, until the visitor pauses it or
+    // uses previous/next. It starts paused for visitors who ask for less motion, and waits for the cookie choice.
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelectorAll(".lib-slider").forEach(function (slider) {
-      var track = slider.querySelector(".lib-slides");
-      if (!track) return;
-      slider.querySelectorAll(".lib-slide-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var n = track.children.length, w = track.clientWidth;
-          var i = (Math.round(track.scrollLeft / w) + Number(btn.getAttribute("data-dir")) + n) % n;
-          track.scrollTo({ left: i * w, behavior: calm ? "auto" : "smooth" });
-        });
+      var track = slider.querySelector(".lib-slides"), pause = slider.querySelector("[data-pause]"), timer;
+      var go = function (dir) {
+        var n = track.children.length, w = track.clientWidth;
+        var i = (Math.round(track.scrollLeft / w) + dir + n) % n;
+        track.scrollTo({ left: i * w, behavior: calm ? "auto" : "smooth" });
+      };
+      var play = function (on) {
+        clearInterval(timer);
+        timer = on && setInterval(function () { if (!document.hidden && !document.getElementById("ds-consent")) go(1); }, 3000);
+        pause.setAttribute("aria-label", on ? "Pause the photos" : "Play the photos");
+        pause.querySelector("path").setAttribute("d", on ? "M0 0h4v14H0zM8 0h4v14H8z" : "M0 0l12 7-12 7z");
+      };
+      pause.addEventListener("click", function () { play(!timer); });
+      slider.querySelectorAll("[data-dir]").forEach(function (btn) {
+        btn.addEventListener("click", function () { play(false); go(Number(btn.getAttribute("data-dir"))); });
       });
+      track.addEventListener("pointerdown", function () { if (timer) play(true); }); // a photo swiped to gets its own 3 seconds
+      play(!calm);
     });
 
     // Header shadow on scroll
