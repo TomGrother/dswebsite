@@ -37,9 +37,10 @@
     // Active nav item
     var page = document.body.getAttribute("data-page");
     if (page) {
-      var active = document.querySelector('[data-nav="' + page + '"]');
+      var active = document.querySelector('[data-nav~="' + page + '"]');
       if (active) active.classList.add("active");
     }
+    document.querySelectorAll('.nav a[href="' + location.pathname + '"]').forEach(function (a) { a.setAttribute("aria-current", "page"); });
 
     // Mobile nav
     var toggle = document.getElementById("navToggle");
@@ -58,6 +59,10 @@
       };
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && document.body.classList.contains("nav-open")) closeNav(true);
+      });
+      // A link to a section of the page you are on doesn't reload it, so close the menu to show that section.
+      if (nav) nav.addEventListener("click", function (e) {
+        if (!e.defaultPrevented && e.target.closest("a")) closeNav(false);
       });
       if (nav) document.addEventListener("focusin", function (e) {
         if (document.body.classList.contains("nav-open") && !nav.contains(e.target) && e.target !== toggle) closeNav(false);

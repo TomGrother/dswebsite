@@ -22,16 +22,19 @@ try {
 } catch { /* leave unversioned if unreadable */ }
 const CSS_HREF = "/css/style.css" + (CSS_V ? "?v=" + CSS_V : "");
 
-// Site chrome: reuse the marketing site's baked header (logo + main nav) so the
-// portal looks and navigates exactly like the rest of the site. Extracted from
-// the built home page at boot — links, cache-busted main.js and the Customer
-// Portal nav item are already processed there by build.js.
+// Site chrome: reuse the marketing site's baked header (logo + main nav) and
+// footer so the portal looks and navigates exactly like the rest of the site.
+// Extracted from the built home page at boot — links and the cache-busted
+// main.js are already processed there by build.js.
 let SITE_HEADER = "";
+let SITE_FOOTER = "";
 let JS_HREF = "/js/main.js";
 try {
   const built = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
   const m = built.match(/<!--HEADER-->([\s\S]*?)<!--\/HEADER-->/);
   if (m) SITE_HEADER = m[1];
+  const f = built.match(/<footer class="site-footer">[\s\S]*?<\/footer>/);
+  if (f) SITE_FOOTER = f[0];
   const j = built.match(/\/js\/main\.js\?v=[a-f0-9]+/);
   if (j) JS_HREF = j[0];
 } catch { /* fall back to the portal-only bar */ }
@@ -114,6 +117,7 @@ ${SITE_HEADER}
 </div></div>
 ${user ? syncStrip() : ""}
 <section class="section" style="padding:40px 0"><div class="container">${body}</div></section>
+${SITE_FOOTER}
 <script src="${JS_HREF}" defer></script>
 </body></html>`;
 }

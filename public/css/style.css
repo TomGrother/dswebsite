@@ -32,7 +32,7 @@
   --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
-  --header-h: 88px;
+  --header-h: 104px;
 }
 
 /* Grounds. Forest panels and pine sections set what their contents inherit:
@@ -117,17 +117,12 @@ h1, h2, h3, h4 {
 .btn-dark:hover { background: var(--forest); color: var(--mist); }
 
 /* ---------- Top bar ---------- */
-.topbar {
-  background: var(--forest);
-  color: var(--mist);
-  font-size: 13px;
-  padding: 7px 0;
-}
-.topbar .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.topbar a { color: var(--mist); font-weight: 600; }
+.topbar { background: var(--pine); color: var(--mist); font-size: 14px; line-height: 20px; }
+.topbar .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; }
+.topbar a { color: var(--mist); }
 .topbar a:hover { color: var(--mist); text-decoration: underline; text-underline-offset: 3px; }
-.topbar-note { color: var(--mist); }
-.topbar-links { display: flex; gap: 22px; align-items: center; }
+.topbar-links { display: flex; gap: 6px; align-items: center; }
+.topbar-nav { display: flex; gap: 24px; }
 
 /* ---------- Header / Nav ---------- */
 .site-header {
@@ -142,30 +137,33 @@ h1, h2, h3, h4 {
   align-items: center;
   justify-content: space-between;
   height: var(--header-h);
-  gap: 24px;
+  gap: 20px;
 }
 .logo { display: flex; align-items: center; flex: none; margin-left: max(-22px, -4vw); }
+.logo .lib-tag { width: 120px; color: var(--ink); } /* the descriptor, on two lines beside the logo's own clear space */
 /* Full logo, never under 120px wide. The SVG carries its own clear space, so each logo is pulled into
    the page gutter by that much: the wordmark lines up with the text edge and the space stays clear. */
 .logo img { width: 150px; height: auto; }
 .footer-logo img { width: 180px; height: auto; margin-left: max(-26px, -4vw); }
 
-.nav { display: flex; align-items: center; gap: 4px; }
+.header-nav { flex: 1; }
+.nav { display: flex; align-items: center; gap: 2px; }
 .nav > li { position: relative; }
 .nav a.nav-link {
   display: block;
   position: relative;
-  padding: 30px 10px;
+  padding: calc((var(--header-h) - 22px) / 2) 10px;
   font-family: var(--font-sans);
   font-size: 15px;
-  font-weight: 400;
+  line-height: 22px;
+  font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
 }
 .nav a.nav-link::after {
   content: "";
   position: absolute;
-  left: 10px; right: 10px; bottom: 22px;
+  left: 10px; right: 10px; bottom: 30px;
   height: 2px;
   background: var(--accent);
   transform: scaleX(0);
@@ -211,8 +209,10 @@ h1, h2, h3, h4 {
 }
 .dropdown li + li .dd-label { border-top: 1px solid var(--line); margin-top: 6px; }
 
+.header-tel { font-size: 15px; line-height: 20px; font-weight: 600; }
 .header-cta { white-space: nowrap; }
-.header-cta .btn { font-size: 15px; padding: 10px 22px; }
+.header-cta .btn { font-size: 15px; padding: 12px 22px; }
+.nav-extra { display: none; } /* shown in the small-screen menu only */
 
 .nav-toggle {
   display: none;
@@ -758,27 +758,29 @@ a.card { color: inherit; }
 .prose ul > li::marker, .article-body ul > li::marker { color: var(--forest); }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--pine); color: var(--mist); font-size: 14.5px; }
+.site-footer { background: var(--pine); color: var(--mist); font-size: 14px; line-height: 20px; }
 /* Pine straight into the pine footer needs the footer's own hairline between them. */
 .section-dark + .site-footer { border-top: 1px solid rgba(255,255,255,.09); }
 .footer-main {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-  gap: 48px;
-  padding: 70px 0 54px;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr;
+  gap: 40px;
+  padding: 56px 0 32px;
 }
 .footer-main h2 {
-  color: var(--mist);
+  color: var(--cyan);
   font-size: 13px;
   line-height: 16px;
   letter-spacing: .18em;
   text-transform: uppercase;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
-.footer-main ul li { margin-bottom: 10px; }
+.footer-main ul li { margin-bottom: 8px; }
 .footer-main a { color: var(--mist); }
 .footer-main a:hover { color: var(--cyan); }
-.footer-about p { margin: 18px 0 22px; max-width: 320px; }
+.footer-about p { margin: 0 0 16px; max-width: 260px; }
+.site-footer .lib-tag { color: var(--mist); }
+.footer-tel { font-weight: 600; }
 .socials { display: flex; gap: 12px; }
 .socials a {
   width: 38px; height: 38px;
@@ -790,17 +792,10 @@ a.card { color: inherit; }
 }
 .socials a:hover { background: var(--cyan); color: var(--cyan-ink); }
 .socials svg { width: 17px; height: 17px; }
-.footer-bottom {
-  border-top: 1px solid rgba(255,255,255,.09);
-  padding: 22px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 13px;
-}
-.footer-bottom ul { display: flex; gap: 22px; flex-wrap: wrap; }
+.footer-marks, .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13px; line-height: 18px; }
+.footer-marks { border-top: 1px solid rgba(238, 243, 241, .2); padding: 16px 0; }
+.footer-bottom { padding: 16px 0 32px; }
+.footer-bottom ul { display: flex; gap: 8px 22px; flex-wrap: wrap; }
 .footer-bottom a { color: var(--mist); }
 .footer-bottom a:hover { color: var(--cyan); }
 
@@ -1574,6 +1569,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
   .footer-main { grid-template-columns: 1fr 1fr; }
+  .footer-about { grid-column: 1 / -1; } /* four lists in two even rows under it */
   .split { grid-template-columns: 1fr; gap: 40px; }
   .shop-layout { grid-template-columns: 1fr; gap: 40px; }
   .spec-strip > div { flex-basis: 40%; }
@@ -1583,20 +1579,19 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .section-dark .grid-3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
-/* Just above the menu breakpoint the full nav is tight: close it up so the button stays on the grid. */
-@media (max-width: 1240px) {
+/* Just above the menu breakpoint there isn't room for everything: the phone number is in the bar above too. */
+@media (max-width: 1280px) {
+  .header-tel { display: none; }
   .header-inner { gap: 16px; }
   .nav { gap: 0; }
-  .nav a.nav-link { font-size: 14px; padding-left: 8px; padding-right: 8px; }
-  .nav a.nav-link::after { left: 8px; right: 8px; }
 }
 
 @media (max-width: 1120px) {
-  .topbar .container { justify-content: center; }
-  .topbar-note { display: none; }
+  :root { --header-h: 88px; }
   .page-hero .hero-figure { display: none; }
-  .header-cta { display: none; }
   .nav-toggle { display: block; order: 1; }
+  .nav-extra { display: block; }
+  .nav-extra .btn { margin-top: 28px; }
 
   .nav {
     position: fixed;
@@ -1671,6 +1666,8 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .page-hero p, .arch-hero p { font-size: 18px; line-height: 27px; }
   .cert-badge { font-size: 12px; letter-spacing: .04em; padding: 6px 10px; }
   .footer-logo img { width: 124px; margin-left: max(-18px, -4vw); }
+  .topbar .container { justify-content: center; font-size: 13px; }
+  .topbar-nav, .header-cta { display: none; } /* both are in the menu */
   .info-panel { padding: 32px 24px; }
   .ht-item { flex-basis: 240px; }
   .ht-year { font-size: 32px; }
@@ -1679,6 +1676,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .logo-strip span { font-size: 16px; }
 }
 
+@media (max-width: 340px) { .logo .lib-tag { display: none; } }
 @media (max-width: 380px) {
   .table-scroll .spec-table th, .table-scroll .spec-table td { padding: 10px 5px; }
 }
