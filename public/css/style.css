@@ -51,7 +51,7 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
 .section[id] { scroll-margin-top: -19px; } /* a linked section starts level with the header's bottom edge */
-@media screen { html:has(.site-footer) { background: var(--pine); } } /* pages shorter than the window end in the footer's pine */
+@media screen { html:has(.site-footer) { background: linear-gradient(var(--pine) 0 0); } } /* pages shorter than the window end in the footer's pine; a flat image, as Chrome picks a light or dark scroll bar by this element's background colour */
 
 body {
   font-family: var(--font-body);
@@ -778,6 +778,7 @@ main:has(> .section-dark:last-child) + .site-footer { border-top: 1px solid rgba
   line-height: 16px;
   letter-spacing: .18em;
   text-transform: uppercase;
+  white-space: nowrap;
   margin-bottom: 16px;
 }
 .footer-main ul li { margin-bottom: 8px; }
@@ -1335,6 +1336,7 @@ a.card.arch:hover { transform: translateY(-3px); border-color: var(--accent); }
   .site-header .header-tel { display: block; }
   .page-hero, .arch-hero { padding: 16px 0; background: none; }
   :is(.page-hero, .arch-hero) * { color: var(--ink) !important; }
+  main > .section:last-child { padding-bottom: 0; } /* or the last sheet can come out blank */
   .man-section { page-break-inside: avoid; }
   a[href^="/"]::after { content: ""; }
 }

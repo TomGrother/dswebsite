@@ -78,13 +78,14 @@
       });
       link.addEventListener("click", function (e) {
         var small = window.innerWidth <= 1120;
-        if (small ? li.classList.contains("open") : !firstTap) return;
+        if (small ? li.classList.contains("open") : !firstTap || !e.detail) return; // no detail: the Enter key
         e.preventDefault();
         li.classList.remove("dd-off");
         if (small) { li.classList.add("open"); link.setAttribute("aria-expanded", "true"); }
       });
-      // The small-screen menu says which items open a list (read out, and drawn as a chevron).
-      if (toggle) toggle.addEventListener("click", function () { link.setAttribute("aria-expanded", li.classList.contains("open")); });
+      // The small-screen menu says which items open a list (read out, and drawn as a chevron). On wide screens CSS opens it, so say nothing.
+      var state = function () { if (window.innerWidth <= 1120) link.setAttribute("aria-expanded", li.classList.contains("open")); else link.removeAttribute("aria-expanded"); };
+      state(); window.addEventListener("resize", state);
       // Following a link shuts the list, so it isn't left over a section of this page or after Back. Keyboard users keep their place.
       li.addEventListener("click", function (e) {
         if (!e.defaultPrevented && e.detail && !e.ctrlKey && !e.metaKey && e.target.closest("a")) li.classList.add("dd-off");
@@ -96,6 +97,8 @@
         li.classList.add("dd-off");
       });
       ["mouseenter", "focusin"].forEach(function (t) { li.addEventListener(t, function () { li.classList.remove("dd-off"); }); });
+      // Focus a mouse click left on the item would open the list again at the next key press.
+      li.addEventListener("mouseleave", function () { if (!link.matches(":focus-visible")) link.blur(); });
     });
 
     // Hero photo slider (home page): previous/next move one photo at a time and wrap round.

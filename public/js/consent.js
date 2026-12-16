@@ -86,9 +86,9 @@
       // Keep keyboard focus inside the dialog while it blocks the page.
       var focusables = [].filter.call(wrap.querySelectorAll("button, input:not([disabled]), a[href]"), function (el) { return el.getClientRects().length; }); // not the closed choices
       if (!focusables.length) return;
-      var first = focusables[0], last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      var first = focusables[0], last = focusables[focusables.length - 1], out = !wrap.contains(document.activeElement); // out: after a click on the dimmed page
+      if (e.shiftKey && (out || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (out || document.activeElement === last)) { e.preventDefault(); first.focus(); }
     }
   }
 
@@ -147,7 +147,8 @@
       if (m) m.checked = !!existing.marketing;
     }
     var firstBtn = wrap.querySelector("button[data-act=accept]");
-    if (firstBtn) firstBtn.focus();
+    firstBtn.focus();
+    requestAnimationFrame(function () { firstBtn.focus(); }); // again: at a #section address the browser jumps there next, which clears the focus
 
     wrap.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
@@ -173,7 +174,7 @@
   function init() {
     document.addEventListener("click", function (e) {
       var link = e.target.closest ? e.target.closest("[data-cookie-settings]") : null;
-      if (link) { e.preventDefault(); window.dsCookieSettings(); }
+      if (link) { e.preventDefault(); window.dsCookieSettings(); opener = link; } // Safari doesn't focus a clicked link
     });
     var c = read();
     if (c) apply(c);          // returning visitor: re-apply on every page load (per spec)
