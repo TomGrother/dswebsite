@@ -89,7 +89,7 @@ function buildHtml() {
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#056551">
 </head>
-<body data-page="downloads">
+<body>
 <!--HEADER-->
 <!--/HEADER-->
 

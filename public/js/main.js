@@ -3,9 +3,6 @@
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
-    var yr = document.getElementById("year");
-    if (yr) yr.textContent = new Date().getFullYear();
-
     // Doors-manufactured ticker (home page). Baseline figure that grows by 100
     // each week, computed from a fixed anchor date so every visitor sees the
     // same, ever-increasing number. Animates a short count-up on load.
@@ -38,7 +35,7 @@
     var page = document.body.getAttribute("data-page");
     if (page) {
       var active = document.querySelector('[data-nav~="' + page + '"]');
-      if (active) active.classList.add("active");
+      if (active) { active.classList.add("active"); active.querySelector("a").setAttribute("aria-current", "true"); }
     }
     document.querySelectorAll('.nav a[href="' + location.pathname + '"]').forEach(function (a) { a.setAttribute("aria-current", "page"); });
 
@@ -69,17 +66,36 @@
       });
     }
 
-    // On mobile, tapping a parent item with a dropdown expands it first
+    // Menu items with a list. The first tap opens the list and the second follows the link, on small
+    // screens and by touch on wide ones. Hover and keyboard focus open it in style.css.
     document.querySelectorAll(".nav > li").forEach(function (li) {
       var dd = li.querySelector(".dropdown");
       var link = li.querySelector("a.nav-link");
       if (!dd || !link) return;
-      link.addEventListener("click", function (e) {
-        if (window.innerWidth <= 1120 && !li.classList.contains("open")) {
-          e.preventDefault();
-          li.classList.add("open");
-        }
+      var firstTap = false;
+      link.addEventListener("pointerdown", function (e) {
+        firstTap = e.pointerType === "touch" && getComputedStyle(dd).visibility !== "visible";
       });
+      link.addEventListener("click", function (e) {
+        var small = window.innerWidth <= 1120;
+        if (small ? li.classList.contains("open") : !firstTap) return;
+        e.preventDefault();
+        li.classList.remove("dd-off");
+        if (small) { li.classList.add("open"); link.setAttribute("aria-expanded", "true"); }
+      });
+      // The small-screen menu says which items open a list (read out, and drawn as a chevron).
+      if (toggle) toggle.addEventListener("click", function () { link.setAttribute("aria-expanded", li.classList.contains("open")); });
+      // Following a link shuts the list, so it isn't left over a section of this page or after Back. Keyboard users keep their place.
+      li.addEventListener("click", function (e) {
+        if (!e.defaultPrevented && e.detail && !e.ctrlKey && !e.metaKey && e.target.closest("a")) li.classList.add("dd-off");
+      });
+      // Escape shuts it too; pointing at the item or focusing it opens it again.
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        if (dd.contains(document.activeElement)) link.focus();
+        li.classList.add("dd-off");
+      });
+      ["mouseenter", "focusin"].forEach(function (t) { li.addEventListener(t, function () { li.classList.remove("dd-off"); }); });
     });
 
     // Hero photo slider (home page): previous/next move one photo at a time and wrap round.

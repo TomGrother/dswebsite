@@ -74,16 +74,17 @@
     if (el) el.parentNode.removeChild(el);
     unlockScroll();
     document.removeEventListener("keydown", onKeydown, true);
+    if (el && opener) opener.focus();
   }
 
-  var allowEscClose = false;
+  var allowEscClose = false, opener = null; // opener: where focus goes back to when the dialog closes
   function onKeydown(e) {
     var wrap = document.getElementById(BAR_ID);
     if (!wrap) return;
     if (e.key === "Escape" && allowEscClose) { removeBanner(); return; }
     if (e.key === "Tab") {
       // Keep keyboard focus inside the dialog while it blocks the page.
-      var focusables = wrap.querySelectorAll("button, input:not([disabled]), a[href]");
+      var focusables = [].filter.call(wrap.querySelectorAll("button, input:not([disabled]), a[href]"), function (el) { return el.getClientRects().length; }); // not the closed choices
       if (!focusables.length) return;
       var first = focusables[0], last = focusables[focusables.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -93,6 +94,7 @@
 
   function showBanner(existing) {
     removeBanner();
+    opener = document.activeElement;
     allowEscClose = !!existing; // first-run: a choice must be made; reopened: Esc backs out
     var wrap = document.createElement("div");
     wrap.id = BAR_ID;
@@ -165,7 +167,7 @@
     });
   }
 
-  // Reopen from the footer "Cookie settings" link (withdrawal path).
+  // Reopen from the footer "Cookies" link (withdrawal path).
   window.dsCookieSettings = function () { showBanner(read()); };
 
   function init() {

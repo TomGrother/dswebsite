@@ -50,6 +50,8 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+.section[id] { scroll-margin-top: -19px; } /* a linked section starts level with the header's bottom edge */
+@media screen { html:has(.site-footer) { background: var(--pine); } } /* pages shorter than the window end in the footer's pine */
 
 body {
   font-family: var(--font-body);
@@ -87,7 +89,7 @@ h1, h2, h3, h4 {
 /* Inter is loaded upright only: an <em> in a headline stays upright and takes the headline colour. */
 :is(h1, h2, h3, h4) em { font-style: normal; }
 /* Short display lines are balanced so no word sits alone on the last line. */
-.kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .spec-strip > div, .ds-spaced-sub { text-wrap: balance; }
+.kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .footer-about p, .spec-strip > div, .ds-spaced-sub { text-wrap: balance; }
 .page-hero p, .arch-hero p, .cta-band p { text-wrap: pretty; }
 
 .container { width: min(1180px, 92%); margin: 0 auto; }
@@ -146,7 +148,7 @@ h1, h2, h3, h4 {
 .logo img { width: 150px; height: auto; }
 .footer-logo img { width: 180px; height: auto; margin-left: max(-26px, -4vw); }
 
-.header-nav { flex: 1; }
+.header-nav { flex: 1; min-width: 0; }
 .nav { display: flex; align-items: center; gap: 2px; }
 .nav > li { position: relative; }
 .nav a.nav-link {
@@ -158,7 +160,6 @@ h1, h2, h3, h4 {
   line-height: 22px;
   font-weight: 600;
   color: var(--ink);
-  white-space: nowrap;
 }
 .nav a.nav-link::after {
   content: "";
@@ -188,7 +189,9 @@ h1, h2, h3, h4 {
   transition: all .22s ease;
   padding: 8px 0;
 }
-.nav > li:hover > .dropdown, .nav > li:focus-within > .dropdown {
+/* Pointing at an item or reaching it by keyboard opens its list. Focus left behind by a mouse click doesn't.
+   main.js adds dd-off to shut a list: after Escape, or when one of its links is followed. */
+.nav > li:not(.dd-off):is(:hover, :has(:focus-visible)) > .dropdown {
   opacity: 1; visibility: visible; transform: translateY(0);
 }
 .dropdown a {
@@ -208,10 +211,12 @@ h1, h2, h3, h4 {
   color: var(--slate);
 }
 .dropdown li + li .dd-label { border-top: 1px solid var(--line); margin-top: 6px; }
+/* Short windows: closer rows, so the whole list fits under the sticky header. */
+@media (min-width: 1121px) and (max-height: 700px) { .dropdown a { padding-block: 3px; } }
 
 .header-tel { font-size: 15px; line-height: 20px; font-weight: 600; }
 .header-cta { white-space: nowrap; }
-.header-cta .btn { font-size: 15px; padding: 12px 22px; }
+.header-cta .btn { font-size: 15px; padding: 10px 22px; }
 .nav-extra { display: none; } /* shown in the small-screen menu only */
 
 .nav-toggle {
@@ -760,7 +765,7 @@ a.card { color: inherit; }
 /* ---------- Footer ---------- */
 .site-footer { background: var(--pine); color: var(--mist); font-size: 14px; line-height: 20px; }
 /* Pine straight into the pine footer needs the footer's own hairline between them. */
-.section-dark + .site-footer { border-top: 1px solid rgba(255,255,255,.09); }
+main:has(> .section-dark:last-child) + .site-footer { border-top: 1px solid rgba(255,255,255,.09); }
 .footer-main {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr;
@@ -1322,9 +1327,14 @@ a.card.arch:hover { transform: translateY(-3px); border-color: var(--accent); }
   .man-toc ol { columns: 1; }
   .man-section > h2 { font-size: 22px; }
 }
-/* Printing the web page should produce something usable too */
+/* Printing the web page should produce something usable too: the logo, descriptor and phone number,
+   then the page title in dark text, as browsers leave out background colours. */
 @media print {
-  .site-header, .topbar, .site-footer, .man-actions, .nav-toggle, .page-hero { display: none !important; }
+  .topbar, .header-nav, .header-cta, .nav-toggle, .site-footer, .man-actions, .page-hero .hero-figure { display: none !important; }
+  .site-header { position: static; }
+  .site-header .header-tel { display: block; }
+  .page-hero, .arch-hero { padding: 16px 0; background: none; }
+  :is(.page-hero, .arch-hero) * { color: var(--ink) !important; }
   .man-section { page-break-inside: avoid; }
   a[href^="/"]::after { content: ""; }
 }
@@ -1410,7 +1420,6 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--mist) !important;
   margin-top: 14px;
 }
 .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start; }
@@ -1565,11 +1574,18 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 /* ============================================================
    Responsive
    ============================================================ */
+/* Below the full grid (a window's width includes its scrollbar) there isn't room for everything: the phone
+   number is in the bar above too, and each footer list is as wide as its longest line, so no heading breaks. */
+@media (max-width: 1300px) {
+  .header-tel { display: none; }
+  .header-inner { gap: 10px; }
+  .nav { gap: 0; }
+  .footer-main { grid-template-columns: minmax(0, 1.4fr) auto auto auto minmax(202px, 1.2fr); gap: 40px 2vw; }
+}
 @media (max-width: 1020px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
-  .footer-main { grid-template-columns: 1fr 1fr; }
-  .footer-about { grid-column: 1 / -1; } /* four lists in two even rows under it */
+  .footer-main { grid-template-columns: repeat(3, 1fr); gap: 40px 20px; }
   .split { grid-template-columns: 1fr; gap: 40px; }
   .shop-layout { grid-template-columns: 1fr; gap: 40px; }
   .spec-strip > div { flex-basis: 40%; }
@@ -1577,13 +1593,6 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 /* Tablets: a lone third card on pine spans the row instead of leaving half of it empty. */
 @media (min-width: 641px) and (max-width: 1020px) {
   .section-dark .grid-3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-
-/* Just above the menu breakpoint there isn't room for everything: the phone number is in the bar above too. */
-@media (max-width: 1280px) {
-  .header-tel { display: none; }
-  .header-inner { gap: 16px; }
-  .nav { gap: 0; }
 }
 
 @media (max-width: 1120px) {
@@ -1607,18 +1616,24 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
     overflow-y: auto;
     transform: translateX(100%);
     visibility: hidden;
-    transition: transform .35s ease, visibility 0s .35s;
     z-index: 250;
   }
+  /* Only opening slides: a closing slide would also run when a tablet is turned and this layout starts. */
   .nav-open .nav { transform: translateX(0); visibility: visible; transition: transform .35s ease; }
+  body.nav-open { overflow: hidden; } /* the page behind holds still */
   .nav a.nav-link {
     color: var(--mist);
     padding: 16px 4px;
     font-size: 20px;
     border-bottom: 1px solid rgba(255,255,255,.09);
   }
-  .nav li.active > a.nav-link { color: var(--cyan); }
+  .nav li.active > a.nav-link { color: var(--cyan); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
   .nav a.nav-link::after { display: none; }
+  /* A chevron on the items whose first tap opens a list */
+  .nav > li > a.nav-link[aria-expanded="false"]::after {
+    display: block; left: auto; right: 8px; top: 20px; bottom: auto; width: 10px; height: 10px;
+    background: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transform-origin: center;
+  }
   .nav a.nav-link:hover { color: var(--cyan); }
   .logo { margin-left: max(-18px, -4vw); }
   .logo img { width: 124px; }
@@ -1680,6 +1695,9 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 @media (max-width: 380px) {
   .table-scroll .spec-table th, .table-scroll .spec-table td { padding: 10px 5px; }
 }
+
+/* Windows contrast themes drop background colours: draw the menu button and the current item's line in the theme's own. */
+@media (forced-colors: active) { .nav-toggle span, .nav-open .nav-toggle span, .nav a.nav-link::after { background: ButtonText; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

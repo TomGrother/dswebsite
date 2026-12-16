@@ -259,6 +259,10 @@ function bakeShell(html) {
   } else {
     html = html.replace(/<footer id="footer"><\/footer>/, FOOTER_BLOCK);
   }
+  // The skip link in the header jumps to <main>: wrap the content of any page that doesn't mark its own.
+  if (!/<main\b/.test(html)) {
+    html = html.replace("<!--/HEADER-->", '<!--/HEADER-->\n<main id="main">').replace("<!--FOOTER-->", "</main>\n<!--FOOTER-->");
+  }
   return html;
 }
 

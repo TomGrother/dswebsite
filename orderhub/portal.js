@@ -116,7 +116,7 @@ ${SITE_HEADER}
   ${right}
 </div></div>
 ${user ? syncStrip() : ""}
-<section class="section" style="padding:40px 0"><div class="container">${body}</div></section>
+<main id="main"><section class="section" style="padding:40px 0"><div class="container">${body}</div></section></main>
 ${SITE_FOOTER}
 <script src="${JS_HREF}" defer></script>
 </body></html>`;

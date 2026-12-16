@@ -1,12 +1,12 @@
 {
-  "name": "Design & Supply — Door Specialists",
+  "name": "Design & Supply, Steel Door Specialists",
   "short_name": "Design & Supply",
   "description": "UK manufacturer of security-rated, fire-rated and bespoke architectural steel doors since 1986.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0e6551",
+  "theme_color": "#056551",
   "icons": [
     { "src": "/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/images/icon-512.png", "sizes": "512x512", "type": "image/png" },
