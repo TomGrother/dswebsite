@@ -84,6 +84,8 @@ const LEGACY_REDIRECTS = {
   "/technical-downloads.php": "/downloads",
   // The scanned legacy O&M manual was retired in favour of the current one.
   "/files/Fitting_Instructions_OM_MANUAL.pdf": "/files/Design-and-Supply-Installation-Operation-Maintenance-Manual.pdf",
+  // Linked from the Schüco award news article; the case study's own address ends in -2.
+  "/case_studies/temple-quarter-enterprise-campus-tqec-research-hub": "/case-studies/temple-quarter-enterprise-campus-tqec-research-hub-2",
 };
 
 app.use(compression());
