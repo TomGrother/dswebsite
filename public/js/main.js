@@ -77,6 +77,20 @@
       });
     });
 
+    // Hero photo slider (home page): previous/next move one photo at a time and wrap round.
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll(".lib-slider").forEach(function (slider) {
+      var track = slider.querySelector(".lib-slides");
+      if (!track) return;
+      slider.querySelectorAll(".lib-slide-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var n = track.children.length, w = track.clientWidth;
+          var i = (Math.round(track.scrollLeft / w) + Number(btn.getAttribute("data-dir")) + n) % n;
+          track.scrollTo({ left: i * w, behavior: calm ? "auto" : "smooth" });
+        });
+      });
+    });
+
     // Header shadow on scroll
     var header = document.getElementById("siteHeader");
     var onScroll = function () {

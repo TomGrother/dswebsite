@@ -15,21 +15,21 @@ const BASE = "https://designandsupply.co.uk";
 
 // Company age, recomputed on every build so "N years" never goes stale. Only a count near the
 // company age is the founding-age claim; other durations ("Up to 2 years" in the privacy
-// policy's cookie table) are left as written.
+// policy's cookie table) and "nearly N years" (the brand's own wording) are left as written.
 // ponytail: "near" is within 5 of the age; a different claim that close would need its own marker.
 const FOUNDED = 1986;
 const YEARS = new Date().getFullYear() - FOUNDED;
 function updateYears(html) {
   return html
-    .replace(/\b(\d{1,3})(\+)? (years|Years)\b/g, (m, n, plus, word) =>
+    .replace(/(?<![Nn]early )\b(\d{1,3})(\+)? (years|Years)\b/g, (m, n, plus, word) =>
       Math.abs(n - YEARS) <= 5 ? `${YEARS}${plus || ""} ${word}` : m)
     // Home hero stat: <b>40+</b><span>Years of UK manufacturing</span>
     .replace(/<b>\d{1,3}\+<\/b>(<span>Years of UK manufacturing)/g, `<b>${YEARS}+</b>$1`);
 }
 // Self-check: a stale age claim is brought up to date; any other duration is untouched.
 {
-  const probe = updateYears(`over ${YEARS - 1}+ years · Up to 2 years`);
-  if (probe !== `over ${YEARS}+ years · Up to 2 years`) throw new Error(`updateYears self-check failed: ${probe}`);
+  const probe = updateYears(`over ${YEARS - 1}+ years · Up to 2 years · Nearly ${YEARS - 1} years`);
+  if (probe !== `over ${YEARS}+ years · Up to 2 years · Nearly ${YEARS - 1} years`) throw new Error(`updateYears self-check failed: ${probe}`);
 }
 
 function assetHash(rel) {
@@ -59,6 +59,7 @@ const OG_IMAGE = {
   "stock-doors.html": "/images/doors/stock-main.png",
   "streamline-doors.html": "/images/doors/streamline-main.png",
   "slimline.html": "/images/products/slimline.png",
+  "architects.html": "/images/products/slimline.png",
   "slimline-security.html": "/images/slimline/janisol.png",
   "slimline-fire.html": "/images/slimline/janisol-2.png",
   "slimline-non-rated.html": "/images/slimline/janisol.png",
