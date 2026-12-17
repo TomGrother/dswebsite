@@ -89,7 +89,7 @@ h1, h2, h3, h4 {
 /* Inter is loaded upright only: an <em> in a headline stays upright and takes the headline colour. */
 :is(h1, h2, h3, h4) em { font-style: normal; }
 /* Short display lines are balanced so no word sits alone on the last line. */
-.kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .footer-about p, .spec-strip > div, .ds-spaced-sub, .lib-range-head p, .ds-tile-proof { text-wrap: balance; }
+.kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .footer-about p, .spec-strip > div, .ds-spaced-sub, .lib-range-head p, .lib-range-panel .btn, .ds-tile-proof { text-wrap: balance; }
 .page-hero p, .arch-hero p, .cta-band p { text-wrap: pretty; }
 
 .container { width: min(1180px, 92%); margin: 0 auto; }
@@ -1917,16 +1917,17 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-range-head p { flex: 1 1 320px; max-width: 460px; font-size: 20px; line-height: 30px; color: var(--slate); }
 .lib-range-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 24px; }
 .lib-range-tile { display: flex; flex-direction: column; background: var(--mist); color: var(--ink); }
-.lib-range-tile > img, .lib-range-tile > .ph-img { width: 100%; min-height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.lib-range-tile > img, .lib-range-tile > .ph-img { width: 100%; min-height: auto; aspect-ratio: 4 / 5; object-fit: cover; } /* tall, so a whole door shows */
 .lib-range-tile > img, .lib-range-tile > .ph-img { order: -1; } /* the name leads in the page source, so the link's name starts with the product */
 .lib-range-tile h3 { padding: 16px 20px 20px; font-size: 20px; line-height: 26px; }
 .lib-range-tile:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
-.lib-range-panel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px; background: var(--forest); color: var(--mist); --heading: var(--mist); --link: var(--mist); --focus: var(--cyan); }
+.lib-range-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; background: var(--forest); color: var(--mist); --heading: var(--mist); --link: var(--mist); --focus: var(--cyan); overflow-wrap: anywhere; }
 .lib-range-panel h3 { font-size: 20px; line-height: 26px; }
 .lib-range-panel p { font-size: 16px; line-height: 24px; }
-.lib-range-panel > .btn:only-child { margin-top: auto; }
-@media (min-width: 1021px) and (max-width: 1240px) { .lib-range-panel { padding: 16px; } .lib-range-panel h3 { font-size: 17px; line-height: 23px; } }
-@media (min-width: 1021px) and (max-width: 1280px) { .lib-range-panel > .btn:only-child { align-self: stretch; padding-inline: 0; } }
+.lib-range-panel p span { display: inline-block; } /* the number and its full stop stay together */
+.lib-range-panel a[href^="tel:"] { white-space: normal; } /* enlarged text: the number wraps instead of leaving the panel */
+.lib-range-panel > .btn { margin-top: auto; }
+@media (min-width: 1021px) and (max-width: 1280px) { .lib-range-panel > .btn { align-self: stretch; padding-inline: 6px; } }
 .lib-range > .container > .btn { margin-top: 32px; }
 
 /* Customer voices: a large quote beside the customer's photo, then a strip of installs. */
@@ -1999,7 +2000,8 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 
 @media (max-width: 1020px) {
   .lib-people-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lib-range-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib-range-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lib-range-panel { grid-column: span 2; } /* fills the last row */
 }
 @media (max-width: 900px) {
   .lib-route-grid, .lib-split, .lib-story-grid, .lib-voice, .lib-folk-head, .lib-certs-grid, .lib-final-grid { grid-template-columns: minmax(0, 1fr); }
@@ -2028,9 +2030,9 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .lib-acts > div, .lib-split-rows > div { grid-template-columns: minmax(0, 1fr); }
   .lib-hero-lg { --photo-h: min(56vw, 50vh); }
   .lib-hero-lg .lib-hero-copy > p:not(.kicker, .lib-hero-name) { font-size: 18px; line-height: 27px; }
-  .lib-range-grid { gap: 12px; }
-  .lib-range-panel, .lib-range-tile:nth-child(odd):has(+ .lib-range-panel) { grid-column: 1 / -1; } /* no half-empty last row */
+  .lib-range-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .lib-range-tile h3 { padding: 12px; font-size: 16px; line-height: 22px; }
-  .lib-range-panel { padding: 16px; }
+  .lib-range-panel { grid-column: auto; padding: 16px 12px; }
+  .lib-range-panel > .btn { align-self: stretch; padding-inline: 6px; }
   .lib-range-panel h3 { font-size: 17px; line-height: 23px; }
 }
