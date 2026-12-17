@@ -67,7 +67,7 @@ a { color: var(--link, var(--forest)); text-decoration: none; }
 a:hover { color: var(--link, var(--forest)); }
 :is(p, li, td, dd) > a:not(.btn, .nav-link):hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Links in running text are underlined: forest on slate-ink copy is only 1.5:1, so colour alone can't mark them. */
-:is(p, td, dd, strong, .check-list li) > a:not(.btn, .dl-inline, .card-link) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:is(p, td, dd, strong, .check-list li, .lib-range-panel span) > a:not(.btn, .dl-inline, .card-link) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 ul { list-style: none; }
 b, strong, th { font-weight: 600; }
 button, input, select, textarea { font-family: inherit; }
