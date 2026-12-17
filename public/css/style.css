@@ -89,7 +89,7 @@ h1, h2, h3, h4 {
 /* Inter is loaded upright only: an <em> in a headline stays upright and takes the headline colour. */
 :is(h1, h2, h3, h4) em { font-style: normal; }
 /* Short display lines are balanced so no word sits alone on the last line. */
-.kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .footer-about p, .spec-strip > div, .ds-spaced-sub { text-wrap: balance; }
+.kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .footer-about p, .spec-strip > div, .ds-spaced-sub, .lib-range-head p, .ds-tile-proof { text-wrap: balance; }
 .page-hero p, .arch-hero p, .cta-band p { text-wrap: pretty; }
 
 .container { width: min(1180px, 92%); margin: 0 auto; }
@@ -1337,7 +1337,7 @@ a.card.arch:hover { transform: translateY(-3px); border-color: var(--accent); }
   .page-hero, .arch-hero { padding: 16px 0; background: none; }
   :is(.page-hero, .arch-hero) * { color: var(--ink) !important; }
   main > .section:last-child { padding-bottom: 0; } /* or the last sheet can come out blank */
-  .man-section { page-break-inside: avoid; }
+  .man-section, figure, .lib-route, .lib-range-tile, .ds-tile, .lib-final { page-break-inside: avoid; } /* a photo and its caption, or a card, stay on one sheet */
   a[href^="/"]::after { content: ""; }
 }
 
@@ -1817,7 +1817,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-slide > img, .lib-slide > .ph-img { width: 100%; height: 100%; object-fit: cover; }
 .lib-slide > .ph-img { justify-content: flex-end; padding-right: 8%; }
 .lib-slide > figcaption { z-index: 1; position: absolute; left: max(4%, calc(50% - 590px)); bottom: 32px; max-width: min(520px, 40%); font-size: 13px; line-height: 18px; color: var(--mist); }
-.lib-slide-nav { position: absolute; right: max(4%, calc(50% - 590px)); bottom: 28px; display: flex; gap: 8px; }
+.lib-slide-nav { z-index: 2; position: absolute; right: max(4%, calc(50% - 590px)); bottom: 28px; display: flex; gap: 8px; }
 .lib-slide-btn { width: 44px; height: 44px; border: 2px solid var(--mist); border-radius: var(--radius-sm); background: var(--pine); color: var(--mist); font-size: 18px; line-height: 1; cursor: pointer; }
 .lib-slide-btn:hover { background: var(--mist); color: var(--pine); }
 .lib-slide-btn svg { display: block; margin: auto; }
@@ -1948,7 +1948,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-folk-head figcaption strong { font-weight: 600; color: var(--forest); }
 .lib-folk-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
 /* A person with a button: the buttons line up, however many lines the captions take. */
-.lib-person { display: flex; flex-direction: column; gap: 12px; }
+.lib-person { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
 .lib-person .btn { align-self: flex-start; margin-top: auto; }
 /* One named person: the photo sits beside the copy and button, not alone in a row of empty columns. */
 .lib-folk-one .lib-folk-grid { grid-template-columns: minmax(0, 1fr); }

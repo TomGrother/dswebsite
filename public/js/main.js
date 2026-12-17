@@ -102,7 +102,8 @@
     });
 
     // Hero photo slider (home page): a new photo every 3 seconds, wrapping round, until the visitor pauses it or
-    // uses previous/next. It starts paused for visitors who ask for less motion, and waits for the cookie choice.
+    // uses previous/next. It starts paused for visitors who ask for less motion, and waits for the page to load and
+    // the cookie choice.
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelectorAll(".lib-slider").forEach(function (slider) {
       var track = slider.querySelector(".lib-slides"), pause = slider.querySelector("[data-pause]"), timer;
@@ -113,7 +114,7 @@
       };
       var play = function (on) {
         clearInterval(timer);
-        timer = on && setInterval(function () { if (!document.hidden && !document.getElementById("ds-consent")) go(1); }, 3000);
+        timer = on && setInterval(function () { if (document.readyState === "complete" && !document.hidden && !document.getElementById("ds-consent")) go(1); }, 3000);
         pause.setAttribute("aria-label", on ? "Pause the photos" : "Play the photos");
         pause.querySelector("path").setAttribute("d", on ? "M0 0h4v14H0zM8 0h4v14H8z" : "M0 0l12 7-12 7z");
       };
