@@ -67,7 +67,7 @@ a { color: var(--link, var(--forest)); text-decoration: none; }
 a:hover { color: var(--link, var(--forest)); }
 :is(p, li, td, dd) > a:not(.btn, .nav-link):hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Links in running text are underlined: forest on slate-ink copy is only 1.5:1, so colour alone can't mark them. */
-:is(p, td, dd, strong, .check-list li, .lib-range-panel span) > a:not(.btn, .dl-inline, .card-link) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:is(p, td, dd, strong, .check-list li, .lib-contact li, .lib-range-panel span) > a:not(.btn, .dl-inline, .card-link) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 ul { list-style: none; }
 b, strong, th { font-weight: 600; }
 button, input, select, textarea { font-family: inherit; }
@@ -90,7 +90,7 @@ h1, h2, h3, h4 {
 :is(h1, h2, h3, h4) em { font-style: normal; }
 /* Short display lines are balanced so no word sits alone on the last line. */
 .kicker, .breadcrumb, .ribbon, .faq-item summary, .footer-bottom > span, .footer-about p, .spec-strip > div, .ds-spaced-sub, .lib-range-head p, .lib-range-panel .btn, .ds-tile-proof { text-wrap: balance; }
-.page-hero p, .arch-hero p, .cta-band p { text-wrap: pretty; }
+.page-hero p, .arch-hero p, .cta-band p, .lib-range-panel h3 { text-wrap: pretty; }
 
 .container { width: min(1180px, 92%); margin: 0 auto; }
 
@@ -1779,7 +1779,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-hero-media { position: absolute; inset: 0; }
 .lib-hero-media > img, .lib-hero-media > .ph-img { width: 100%; height: 100%; object-fit: cover; }
 .lib-hero-media > .ph-img { justify-content: flex-end; padding-right: 8%; }
-.lib-lens-side { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, rgba(15, 29, 25, .85) 0%, rgba(15, 29, 25, .7) 45%, rgba(15, 29, 25, 0) 75%); }
+.lib-lens-side { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, rgba(15, 29, 25, .85) 0%, rgba(15, 29, 25, .7) 45%, rgba(15, 29, 25, 0) 62%); }
 .lib-hero-copy { position: relative; min-height: clamp(560px, 38vw, 720px); padding: 112px 0 120px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .lib-hero-copy > * { max-width: min(520px, 40%, calc(50% - 5vw)); }
 .lib-hero h1 { font-size: clamp(32px, 4vw, 44px); line-height: 1.15; margin-bottom: 18px; }
@@ -1789,7 +1789,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 @media (max-width: 900px) {
   .lib-hero { --photo-h: min(75vw, 50vh); } /* one height for the photo, the slides and the slider buttons */
   .lib-hero-media { position: relative; aspect-ratio: auto; height: var(--photo-h); }
-  .lib-hero p.lib-hero-name { order: -1; margin: -32px 0 12px; }
+  .lib-hero p.lib-hero-name { order: -1; margin: -32px 0 24px; }
   .lib-hero-media > .ph-img { justify-content: center; padding-right: 16px; }
   .lib-lens-side { display: none; }
   .lib-hero-copy { min-height: 0; padding: 40px 0 52px; }
@@ -1816,6 +1816,11 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; }
 .lib-slide > img, .lib-slide > .ph-img { width: 100%; height: 100%; object-fit: cover; }
 .lib-slide > .ph-img { justify-content: flex-end; padding-right: 8%; }
+/* Beside the copy, a hero photo fills the right of the hero and fades into the pine, so its subject stays clear of the
+   text and the lens. object-position on the photo picks the part that shows: left to right, then top to bottom. */
+@media (min-width: 901px) {
+  .lib-hero-media img { width: min(72%, 1440px); margin-left: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 40%); mask-image: linear-gradient(to right, transparent, #000 40%); }
+}
 .lib-slide > figcaption { z-index: 1; position: absolute; left: max(4%, calc(50% - 590px)); bottom: 32px; max-width: min(520px, 40%); font-size: 13px; line-height: 18px; color: var(--mist); }
 .lib-slide-nav { z-index: 2; position: absolute; right: max(4%, calc(50% - 590px)); bottom: 28px; display: flex; gap: 8px; }
 .lib-slide-btn { width: 44px; height: 44px; border: 2px solid var(--mist); border-radius: var(--radius-sm); background: var(--pine); color: var(--mist); font-size: 18px; line-height: 1; cursor: pointer; }
@@ -1890,6 +1895,15 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-split-rows > div { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 4px 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .lib-split-rows dt { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--forest); }
 .lib-split .btn { margin-top: 12px; }
+/* A photo in place of one half: it fills the copy's height, with the caption on a pine strip along the bottom. */
+.lib-split-photo { position: relative; min-height: min(45vw, 900px); background: var(--pine); }
+.lib-split-photo > :is(img, .ph-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lib-split-photo > figcaption { position: absolute; inset: auto 0 0; isolation: isolate; padding: 72px 40px 24px; color: var(--mist); font-size: 14px; line-height: 20px; }
+.lib-split-photo > figcaption::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(15, 29, 25, .85), rgba(15, 29, 25, .7) 50%, rgba(15, 29, 25, 0)); }
+.lib-split-photo:first-child > figcaption { padding-left: max(8%, calc(100% - 590px)); }
+/* Caption on the right, its strip fading out before the left, for a photo whose door stands at the bottom left. */
+.lib-split-photo > .cap-right { text-align: right; }
+.lib-split-photo > .cap-right::before { -webkit-mask-image: linear-gradient(to left, #000 290px, transparent 410px); mask-image: linear-gradient(to left, #000 290px, transparent 410px); }
 
 /* Three-act story on pine, with brass act labels. */
 .lib-story-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
@@ -1927,6 +1941,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-range-panel p span { display: inline-block; } /* the number and its full stop stay together */
 .lib-range-panel a[href^="tel:"] { white-space: normal; } /* enlarged text: the number wraps instead of leaving the panel */
 .lib-range-panel > .btn { margin-top: auto; }
+.lib-range-panel > .btn + .btn { margin-top: 0; }
 @media (min-width: 1021px) and (max-width: 1280px) { .lib-range-panel > .btn { align-self: stretch; padding-inline: 6px; } }
 .lib-range > .container > .btn { margin-top: 32px; }
 
@@ -1950,15 +1965,22 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
 .lib-folk-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
 /* A person with a button: the buttons line up, however many lines the captions take. */
 .lib-person { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
-.lib-person .btn { align-self: flex-start; margin-top: auto; }
+.lib-person > :last-child { align-self: flex-start; margin-top: auto; }
 /* One named person: the photo sits beside the copy and button, not alone in a row of empty columns. */
 .lib-folk-one .lib-folk-grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 641px) {
-  .lib-folk-one > .container { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 28px 64px; }
+  .lib-folk-one > .container { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; gap: 28px 64px; }
   .lib-folk-one .lib-folk-head { grid-template-columns: minmax(0, 1fr); margin: 0; }
-  .lib-folk-one .lib-folk-grid { grid-area: 1 / 2 / span 2; margin: 0; }
+  .lib-folk-one .lib-folk-grid { grid-area: 1 / 2 / span 3; margin: 0; }
   .lib-folk-one .btn { place-self: start; }
 }
+/* A person's phone and email, one above the other, each with its icon (plain line icons until the brand has a set). */
+.lib-contact li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 44px; font-size: 16px; line-height: 24px; }
+.lib-contact li::before { content: ""; flex: none; width: 24px; height: 24px; background: var(--slate-ink); -webkit-mask: var(--icon); mask: var(--icon); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (forced-colors: active) { .lib-contact li::before { background: CanvasText; } }
+.lib-contact a { padding: 10px 0; }
+.lib-contact .tel { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 012 4.2 2 2 0 014 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 9.9a16 16 0 006.1 6.1l1.2-1.2a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z'/%3E%3C/svg%3E"); }
+.lib-contact .mail { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='M22 7l-10 6L2 7'/%3E%3C/svg%3E"); }
 .lib-routes-links { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
 
 /* Certificates: proof tiles beside a close-up photo. */
@@ -2008,6 +2030,10 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .lib-story-grid, .lib-certs-grid, .lib-final-grid { gap: 32px; }
   .lib-route-media > img, .lib-route-media > .ph-img { aspect-ratio: 16 / 9; }
   .lib-split-half { padding: 64px 4%; }
+  .lib-split-photo { order: -1; } /* above its copy, so the two photos never meet, with the caption under it */
+  .lib-split-photo > :is(img, .ph-img) { position: static; height: auto; aspect-ratio: 1; } /* square, so a whole door shows */
+  .lib-split-photo > figcaption, .lib-split-photo:first-child > figcaption { position: static; padding: 12px 4%; text-align: left; }
+  .lib-split-photo > figcaption::before { content: none; }
   .lib-strip, .lib-folk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .lib-final { padding: 64px 0; }
   .lib-final-contact { padding: 24px 0 0; border-left: 0; border-top: 1px solid rgba(238, 243, 241, .3); }
@@ -2033,6 +2059,7 @@ h1 + .toolbar, h1 + .order-card { margin-top: 22px; }
   .lib-range-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .lib-range-tile h3 { padding: 12px; font-size: 16px; line-height: 22px; }
   .lib-range-panel { grid-column: auto; padding: 16px 12px; }
+  .lib-contact + .btn { margin-top: 16px; }
   .lib-range-panel > .btn { align-self: stretch; padding-inline: 6px; }
   .lib-range-panel h3 { font-size: 17px; line-height: 23px; }
 }
